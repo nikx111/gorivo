@@ -347,13 +347,13 @@ footer a { color: var(--muted); }
 
   <main id="sections">
   <section data-sec="when">
-    <div class="head"><div><div class="titlerow"><button class="grip secgrip" data-sec="when" aria-label="Премести блока „Прогноза по дни“: хвани или ползвай стрелките"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></button><h2>Прогноза по дни за всички горива</h2></div><p class="sub">Средна цена в страната, € за литър. Отдолу е диапазонът, в който цената е в 8 от 10 случая. Зелено е денят, в който е по-евтино със сигурност, тоест дори горната граница е под днешната цена.</p></div></div>
+    <div class="head"><div><div class="titlerow"><button class="grip secgrip" data-sec="when" aria-label="Премести блока „Прогноза по дни“: хвани или ползвай стрелките"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></button><h2>Прогноза по дни за всички горива</h2></div><p class="sub">Средна цена в страната, € за литър. Отдолу е диапазонът, в който цената е в 8 от 10 случая. Зелено е денят, в който дори горната граница е под последната известна цена. Отделна бензиностанция или марка може да е над или под средното.</p></div></div>
     <div class="card scroll"><table id="bydays"></table></div>
     <p class="scrollhint" data-for="bydays">Плъзни таблицата настрани за още дни</p>
   </section>
 
   <section data-sec="prices">
-    <div class="head"><div><div class="titlerow"><button class="grip secgrip" data-sec="prices" aria-label="Премести блока „Средни цени в България“: хвани или ползвай стрелките"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></button><h2>Средни цени в България</h2></div><p class="sub">Днешната средна цена в страната по Fuelo и какво очакваме за следващите три дни. Обикновено оценката греши с 1 до 1,5 цента за седмица. Хвани точките горе вдясно, за да подредиш горивата.</p></div></div>
+    <div class="head"><div><div class="titlerow"><button class="grip secgrip" data-sec="prices" aria-label="Премести блока „Средни цени в България“: хвани или ползвай стрелките"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></button><h2>Средни цени в България</h2></div><p class="sub">Последната средна цена в страната по Fuelo и какво очакваме за следващите три дни. Обикновено оценката греши с 1 до 1,5 цента за седмица. Хвани точките горе вдясно, за да подредиш горивата.</p></div></div>
     <div class="fuels" id="fuels"></div>
   </section>
 
@@ -386,7 +386,7 @@ footer a { color: var(--muted); }
   </section>
 
   <section data-sec="brands">
-    <div class="head"><div><div class="titlerow"><button class="grip secgrip" data-sec="brands" aria-label="Премести блока „По бензиностанции“: хвани или ползвай стрелките"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></button><h2>По бензиностанции</h2></div><p class="sub">Средна цена на марката в страната, € за литър; отдолу в зелено е цената с карта за лоялност. Зеленото число е най-евтиното без карта. Натисни марка за историята ѝ, хвани точките, за да я преместиш.</p></div></div>
+    <div class="head"><div><div class="titlerow"><button class="grip secgrip" data-sec="brands" aria-label="Премести блока „По бензиностанции“: хвани или ползвай стрелките"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></button><h2>По бензиностанции</h2></div><p class="sub">Средна цена на марката в страната, € за литър. Последният ред е средното за всички бензиностанции в страната: за него е прогнозата, затова марка може да е по-скъпа или по-евтина от нея. Отдолу в зелено е цената с карта за лоялност. Зеленото число е най-евтиното без карта. Натисни марка за историята ѝ, хвани точките, за да я преместиш.</p></div></div>
     <div class="card scroll"><table id="brands"></table><div class="note" id="brandnote" hidden></div><div class="note cards" id="cardsnote" hidden></div><div class="note allst"><span>Тук са избраните марки. Цените на всички бензиностанции в страната са във Fuelo.</span><a href="https://bg.fuelo.net/gasstations?lang=bg" target="_blank" rel="noopener">Всички бензиностанции във Fuelo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></div></div>
     <p class="scrollhint" data-for="brands">Плъзни таблицата настрани за още колони</p>
   </section>
@@ -635,15 +635,20 @@ function renderFuels() {
     <div class="card fuel ${code === myFuel ? 'mine' : ''}" data-code="${code}">
       <button class="grip" data-fuel="${code}" aria-label="Премести ${f.name}: хвани или ползвай стрелките">${GRIP}</button>
       <div class="name">${f.name}${code === myFuel ? '<span class="minetag">твоето</span>' : ''}</div>
-      <div class="today"><span class="price num">${fmt(f.price)}<small>€</small></span><span class="lbl2">днес, средно</span></div>
-      <div class="tmr ${dir(d1)}"><span>Утре</span><b class="num">~${fmt(t.price)} €</b><small class="num tr">${fmt(t.lo)} до ${fmt(t.hi)}</small><em>${dir(d1) === 'flat' ? 'същото' : (d1 < 0 ? '↓ ' : '↑ ') + cents(d1)}</em></div>
+      <div class="today"><span class="price num">${fmt(f.price)}<small>€</small></span><span class="lbl2">${onDay()}, средно</span></div>
+      <div class="tmr ${dir(d1)}"><span>${t.date === sofiaToday() ? "Днес" : isFresh() ? "Утре" : wd(t.date) + " " + dmy(t.date)}</span><b class="num">~${fmt(t.price)} €</b><small class="num tr">${fmt(t.lo)} до ${fmt(t.hi)}</small><em>${dir(d1) === 'flat' ? 'същото' : (d1 < 0 ? '↓ ' : '↑ ') + cents(d1)}</em></div>
       <div class="trend ${dir(d3)}">${trend}</div>
       <div class="days">${three.map((a) => `<div>${wd(a.date)} ${dmy(a.date)}<b class="num">~${fmt(a.price)}</b></div>`).join('')}</div>
       <div class="range num">В страната от ${fmt(f.min)} до ${fmt(f.max)} €</div>
-      ${f.suspect ? `<div class="range" style="color:var(--up)">Fuelo днес показа ${fmt(f.suspect.fuelo)} €, но в данните има грешка, затова е показана последната сигурна цена.</div>` : ''}
+      ${f.suspect ? `<div class="range" style="color:var(--up)">Fuelo ${onDay()} показа ${fmt(f.suspect.fuelo)} €, но в данните има грешка, затова е показана последната сигурна цена.</div>` : ''}
     </div>`; }).join('');
 }
 
+// Днешната дата в България. Сутрин, преди обновяването, последните цени са от вчера: тогава пишем датата, а не „днес“
+const sofiaToday = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Sofia' }).format(new Date());
+const isFresh = () => L.date >= sofiaToday();
+const onDay = (d = L.date) => (d === sofiaToday() ? 'днес' : 'на ' + dmy(d));
+const colDay = (d) => (d === sofiaToday() ? 'Днес ' + dmy(d) : wd(d) + ' ' + dmy(d));
 const openBrands = new Set(), brandCharts = {};
 function renderBrands() {
   const stale = L.brands.filter((b) => !Object.keys(b.prices).length).map((b) => b.name);
@@ -662,7 +667,7 @@ function renderBrands() {
         const card = d ? `<span class="cardp" title="С карта ${DISC.brands[b.name].card}${DISC.brands[b.name].confirmed ? '' : ' (непотвърдено)'}">с карта ${fmt(p.price - d.now)}${d.alt != null && Math.abs(d.alt - d.now) > 1e-9 ? `<span class="cardalt">${d.weekendNow ? 'делник' : 'уикенд'} ${fmt(p.price - d.alt)}</span>` : ''}${DISC.brands[b.name].confirmed ? '' : '*'}</span>` : '';
         return `<td class="num ${p.price === best[c] ? 'best' : ''}">${fmt(p.price)}${p.label ? `<span class="lbl">${p.label}</span>` : ''}${card}</td>`;
       }).join('')}</tr>` + (open ? `<tr class="detail"><td colspan="${cols.length + 1}">${brandDetail(b, cols)}</td></tr>` : '');
-    }).join('') + `<tr><td style="color:var(--muted)">Средно за страната</td>${cols.map((c) => `<td class="num" style="color:var(--muted)">${fmt(L.bg[c]?.price)}</td>`).join('')}</tr></tbody>`;
+    }).join('') + `<tr><td style="color:var(--muted)">Средно за страната ${onDay()}</td>${cols.map((c) => `<td class="num" style="color:var(--muted)">${fmt(L.bg[c]?.price)}</td>`).join('')}</tr></tbody>`;
   list.filter((b) => openBrands.has(b.name)).forEach((b) => drawBrand(b, cols));
   sortBrands();
 }
@@ -676,7 +681,7 @@ const EXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 // Отстъпки с карти за лоялност (docs/data/discounts.json): само докато важат; в уикенд и празник може да са различни
 let DISC = null;
 const isWeekend = (d) => { const w = new Date(d + 'T12:00:00').getDay(); return w === 0 || w === 6 || (DISC?.holidays || []).includes(d); };
-function cardDisc(brand, fuel, date = L.date) {
+function cardDisc(brand, fuel, date = sofiaToday()) {
   const b = DISC?.brands?.[brand]; if (!b) return null;
   if (b.valid_to && date > b.valid_to) return null;
   const wd = b.weekday?.[fuel], we = b.weekend?.[fuel] ?? wd;
@@ -686,7 +691,7 @@ function cardDisc(brand, fuel, date = L.date) {
 }
 function renderCards() {
   if (!DISC) { $('#cardsnote').hidden = true; return; }
-  const today = L.date, cols = [...fuelCols(), 'lpg'];
+  const today = sofiaToday(), cols = [...fuelCols(), 'lpg'];
   const ct = (v) => fmt(v * 100, 0) + ' ст.';
   const cell = (c, f) => {
     const wd = c.weekday?.[f], we = c.weekend?.[f] ?? wd;
@@ -735,7 +740,7 @@ function brandDetail(b, cols) {
   // Докато историята е кратка, графика по дни е само няколко точки: вместо нея показваме къде е марката днес
   // в целия диапазон на страната (от най-евтината до най-скъпата бензиностанция) и спрямо средното
   const left = days >= MIN_DAYS ? `<div class="dchart"><canvas id="bc-${b.name}" aria-label="История на цените в ${b.name}"></canvas></div>`
-    : `<div class="dchart ranges"><p class="rcap">Къде е ${b.name} днес сред всички бензиностанции в страната. Чертичката е средното.</p>${cols.filter((c) => b.prices[c] && L.bg[c]).map((c) => {
+    : `<div class="dchart ranges"><p class="rcap">Къде е ${b.name} ${onDay()} сред всички бензиностанции в страната. Чертичката е средното.</p>${cols.filter((c) => b.prices[c] && L.bg[c]).map((c) => {
       const f = L.bg[c], p = b.prices[c].price, span = Math.max(f.max - f.min, 0.01), pos = (x) => Math.min(100, Math.max(0, (x - f.min) / span * 100));
       return `<div class="rng"><div class="rtop"><span><i style="background:${fuelColor(c)}"></i>${FUELS[c]}</span><b class="num">${fmt(p)} €</b></div>
         <div class="strip"><span class="avg" style="left:${pos(f.price)}%"></span><span class="dot" style="left:${pos(p)}%;background:${fuelColor(c)}"></span></div>
@@ -816,16 +821,20 @@ function renderWhen() {
   const fut = f.ahead;
   const sure = fut.filter((d) => f.price - d.hi >= 0.005 && f.price - d.price >= 0.01);
   const best = sure.length ? sure.reduce((a, b) => (b.price < a.price ? b : a)) : null;
-  const riseDay = fut.find((d) => d.lo - f.price >= 0.005 && d.price - f.price >= 0.01);
-  const maybe = fut.reduce((a, b) => (b.price < a.price ? b : a));
+  const riseDay = fut.find((d) => d.date > sofiaToday() && d.lo - f.price >= 0.005 && d.price - f.price >= 0.01);
+  const later = fut.filter((d) => d.date > sofiaToday());
+  const maybe = later.reduce((a, b) => (b.price < a.price ? b : a), later[0] || fut[fut.length - 1]);
   let verdict, cls, text, saveTxt = '';
-  if (best) {
+  if (best && best.date <= sofiaToday()) {
+    verdict = 'Зареди днес'; cls = 'now';
+    text = `Последната известна цена е ${fmt(f.price)} € от ${dmy(f.date)}, а за днес се очаква между ${fmt(best.lo)} и ${fmt(best.hi)} €. По-късно не се очаква да е по-евтино.`;
+  } else if (best) {
     verdict = `Ако можеш, изчакай до ${dayName(best.date)}`; cls = 'wait';
-    text = `Очаква се ${f.name} да е между ${fmt(best.lo)} и ${fmt(best.hi)} € на литър, най-вероятно около ${fmt(best.price)} €. Това е с около ${cents(f.price - best.price)} по-евтино от днес.`;
+    text = `Очаква се ${f.name} да е между ${fmt(best.lo)} и ${fmt(best.hi)} € на литър, най-вероятно около ${fmt(best.price)} €. Това е с около ${cents(f.price - best.price)} по-евтино от ${isFresh() ? 'днес' : dmy(f.date)}.`;
     saveTxt = `За ${TANK()} литра спестяваш между <b class="num">${fmt((f.price - best.hi) * TANK())}</b> и <b class="num">${fmt((f.price - best.lo) * TANK())} €</b>.`;
   } else if (riseDay) {
     verdict = 'Зареди днес'; cls = 'now';
-    text = `До ${dayName(riseDay.date)} цената се очаква да е между ${fmt(riseDay.lo)} и ${fmt(riseDay.hi)} €, тоест по-висока от днешната дори при грешка в прогнозата.`;
+    text = `До ${dayName(riseDay.date)} цената се очаква да е между ${fmt(riseDay.lo)} и ${fmt(riseDay.hi)} €, тоест по-висока от ${isFresh() ? 'днешната' : 'последната известна'} дори при грешка в прогнозата.`;
   } else {
     verdict = 'Зареди, когато ти е удобно'; cls = '';
     text = f.price - maybe.price >= 0.01
@@ -835,12 +844,12 @@ function renderWhen() {
   $('#advice').innerHTML = `<div class="what">${myFuel ? 'Твоето гориво: ' + f.name : f.name + ', докато не избереш своето'}</div>
     <div class="verdict ${cls}">${verdict}</div><p>${text}</p>
     ${saveTxt ? `<div class="save">${saveTxt}</div>` : ''}
-    <p style="font-size:12.5px">Днес средно ${fmt(f.price)} € в страната. Диапазонът идва от реалните грешки на прогнозата: в 8 от 10 случая цената е вътре в него.</p>`;
+    <p style="font-size:12.5px">${isFresh() ? 'Днес' : 'На ' + dmy(f.date)} средно ${fmt(f.price)} € в страната. Диапазонът идва от реалните грешки на прогнозата: в 8 от 10 случая цената е вътре в него.</p>`;
   const lo = Math.min(...days.map((d) => d.price)), hi = Math.max(...days.map((d) => d.price)), span = Math.max(hi - lo, 0.02);
   $('#dbars').innerHTML = days.map((d) => `<div class="dbar ${d.today ? 'today' : ''} ${best && d === best ? 'best' : ''}">
-      <b>${fmt(d.price)}</b>${d.today ? '<i class="rng2">&nbsp;</i>' : `<i class="rng2">±${Math.round((d.hi - d.lo) / 2 * 100) || 1} ст.</i>`}<span class="col" style="height:${36 + Math.round((d.price - lo) / span * 84)}px"></span><span>${d.today ? 'днес' : wd(d.date) + ' ' + dmy(d.date)}</span></div>`).join('');
+      <b>${fmt(d.price)}</b>${d.today ? '<i class="rng2">&nbsp;</i>' : `<i class="rng2">±${Math.round((d.hi - d.lo) / 2 * 100) || 1} ст.</i>`}<span class="col" style="height:${36 + Math.round((d.price - lo) / span * 84)}px"></span><span>${d.today ? onDay(d.date) : colDay(d.date)}</span></div>`).join('');
   const dates = days.map((d) => d.date);
-  $('#bydays').innerHTML = `<thead><tr><th>Гориво</th>${dates.map((d, i) => `<th>${i ? wd(d) + ' ' + dmy(d) : 'Днес'}</th>`).join('')}</tr></thead><tbody>` +
+  $('#bydays').innerHTML = `<thead><tr><th>Гориво</th>${dates.map((d, i) => `<th>${i ? colDay(d) : 'Средно ' + onDay(d)}</th>`).join('')}</tr></thead><tbody>` +
     fuelOrder.map((c) => {
       const g = L.bg[c], row = [g.price, ...g.ahead.map((a) => a.price)], m = Math.min(...row), rg = [null, ...g.ahead];
       return `<tr class="${c === myFuel ? 'mine' : ''}"><td class="brand">${g.name}</td>${row.map((v, i) => `<td class="num ${i && v === m && g.price - rg[i].hi >= 0.005 ? 'cheap' : ''}">${i ? '~' : ''}${fmt(v)}${i ? `<span class="lbl">${fmt(rg[i].lo)} до ${fmt(rg[i].hi)}</span>` : ''}</td>`).join('')}</tr>`;
