@@ -415,7 +415,7 @@ try {
   const old = rows.find((r) => days7(r[0]));
   if (old && gasoil) {
     const ice7 = (gasoil / +old[1] - 1) * 100, ho = oil.rows.filter((r) => r[col('diesel')] != null), hoNow = ho.at(-1)[col('diesel')], hoOld = [...ho].reverse().find((r) => r[0] <= old[0])?.[col('diesel')];
-    if (hoOld) { const us7 = (hoNow / hoOld - 1) * 100; ck(Math.abs(us7 - ice7) <= 4, 'Дизел: САЩ и Европа се движат заедно', 'За седмица: ULSD ' + n2(us7, 1) + '%, ICE газьол ' + n2(ice7, 1) + '%'); }
+    if (hoOld) { const us7 = (hoNow / hoOld - 1) * 100; ck(Math.abs(us7 - ice7) <= 4, 'Дизел: САЩ и Европа се различават с най-много 4% за седмица', 'За седмица: ULSD ' + n2(us7, 1) + '%, ICE газьол ' + n2(ice7, 1) + '%'); }
   } else if (gasoil) ck(true, 'Европейски газьол (ICE): събира се история', n2(gasoil) + ' $/т днес, записани дни: ' + rows.length);
 }
 try {
@@ -427,6 +427,14 @@ try {
 {
   const jumps = Object.entries(bg).map(([c, f]) => { const prev = hist.filter((r) => r.fuel === c && r.date < f.date).sort((a, b) => b.date.localeCompare(a.date))[0]; return prev && Math.abs(f.price / prev.price - 1) > 0.05 ? f.name : null; }).filter(Boolean);
   ck(!jumps.length, 'Няма скокове над 5% за ден', jumps.length ? 'Скок при ' + jumps.join(', ') : 'Цените са в нормални граници');
+}
+{
+  // Смислови проверки: това, което човек сравнява с око на страницата
+  const bad = [];
+  for (const b of brands) for (const [c, p] of Object.entries(b.prices)) { const f = bg[c]; if (f && !f.suspect && p.date === f.date && (p.price < f.min - 0.005 || p.price > f.max + 0.005)) bad.push(b.name + ' ' + f.name + ' ' + n2(p.price)); }
+  ck(!bad.length, 'Цените на марките са между най-ниската и най-високата в страната', bad.length ? bad.join('; ') : 'Всички са в границите');
+  const off = Object.values(bg).filter((f) => f.ahead.some((a, i) => a.date !== addDays(f.date, i + 1) || a.price < a.lo - 0.0006 || a.price > a.hi + 0.0006)).map((f) => f.name);
+  ck(!off.length, 'Прогнозата е вътре в диапазона си и е за следващите дни', off.length ? off.join(', ') : 'За всички горива');
 }
 for (const f of Object.values(bg)) if (f.suspect) ck(false, f.name + ': съмнителна цена от Fuelo', 'Fuelo даде ' + n2(f.suspect.fuelo) + ' €, ' + f.suspect.reason + '; показана е последната сигурна цена ' + n2(f.price) + ' €');
 const failed = checks.filter((c) => !c.ok);
@@ -446,9 +454,11 @@ console.log('Fuelo: ' + calls + ' заявки сега, остават ' + (Num
 const eur = (x) => x.toFixed(2).replace('.', ',');
 const pct = (x) => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(1).replace('.', ',') + '%';
 const arrow = (d) => (d <= -0.005 ? '↓' : d >= 0.005 ? '↑' : '=');
-const lines = Object.values(bg).map((f) => f.name + ': ' + eur(f.price) + ' → утре ' + eur(f.ahead[0].lo) + ' до ' + eur(f.ahead[0].hi) + ' € ' + arrow(f.ahead[0].price - f.price));
+// Ако цените са от вчера, първият прогнозен ден е днес, не утре
+const dayWord = (d) => (d === TODAY ? 'днес' : d === addDays(TODAY, 1) ? 'утре' : d.slice(8) + '.' + d.slice(5, 7));
+const lines = Object.values(bg).map((f) => f.name + ': ' + eur(f.price) + ' → ' + dayWord(f.ahead[0].date) + ' ' + eur(f.ahead[0].lo) + ' до ' + eur(f.ahead[0].hi) + ' € ' + arrow(f.ahead[0].price - f.price));
 const D = bg.diesel, A = bg.gasoline;
-const title = 'Горива утре: дизел ' + arrow(D.ahead[0].price - D.price) + ' ~' + eur(D.ahead[0].price) + ' €, А95 ' + arrow(A.ahead[0].price - A.price) + ' ~' + eur(A.ahead[0].price) + ' €';
+const title = 'Горива ' + dayWord(D.ahead[0].date) + ': дизел ' + arrow(D.ahead[0].price - D.price) + ' ~' + eur(D.ahead[0].price) + ' €, А95 ' + arrow(A.ahead[0].price - A.price) + ' ~' + eur(A.ahead[0].price) + ' €';
 const gap = (f) => { const g = model?.fuels?.[f]?.gap; return g == null ? '' : (g > 0.005 ? ' над' : g < -0.005 ? ' под' : ' около') + ' нивото, което борсата оправдава' + (Math.abs(g) > 0.005 ? ' (с ' + Math.round(Math.abs(g) * 100) + ' ст.)' : ''); };
 const why = 'Защо: за седмица в евро дизелът на борсата ' + pct(latest.oil.dieselWeek) + ', бензинът ' + pct(latest.oil.gasolineWeek) + ', Brent ' + pct(latest.oil.brentWeek) + '.'
   + (model ? ' Дизелът у нас е' + gap('diesel') + ', А95 е' + gap('gasoline') + '.' : '');
