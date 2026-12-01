@@ -374,6 +374,7 @@ footer a { color: var(--muted); }
     <div class="card chartbox">
       <div class="head" style="margin-bottom:6px">
         <div class="stats" id="oilstats"></div>
+        <p class="note" id="oilroll" hidden></p>
         <div class="controls">
           <div class="seg" id="gran" role="group" aria-label="Стъпка">
             <button data-v="d" aria-pressed="true">Дни</button><button data-v="w">Седмици</button><button data-v="m">Месеци</button>
@@ -850,7 +851,7 @@ function renderWhen() {
   $('#advice').innerHTML = `<div class="what">${myFuel ? 'Твоето гориво: ' + f.name : f.name + ', докато не избереш своето'}</div>
     <div class="verdict ${cls}">${verdict}</div><p>${text}</p>
     ${saveTxt ? `<div class="save">${saveTxt}</div>` : ''}
-    <p style="font-size:12.5px">${isFresh(f.date) ? 'Днес' : 'На ' + dmy(f.date)} средно ${fmt(f.price)} € в страната. Диапазонът идва от реалните грешки на прогнозата: в 8 от 10 случая цената е вътре в него.</p>`;
+    <p style="font-size:12.5px">${isFresh(f.date) ? 'Днес' : 'На ' + dmy(f.date)} средно ${fmt(f.price)} € в страната. Диапазонът идва от проверката на модела назад във времето и от реалните му грешки. Цената трябва да е вътре в около 8 от 10 случая.</p>`;
   const lo = Math.min(...days.map((d) => d.price)), hi = Math.max(...days.map((d) => d.price)), span = Math.max(hi - lo, 0.04);
   $('#dbars').innerHTML = days.map((d) => `<div class="dbar ${d.today ? 'today' : ''} ${best && d === best ? 'best' : ''}">
       <b>${fmt(d.price)}</b>${d.today ? '<i class="rng2">&nbsp;</i>' : `<i class="rng2">±${Math.round((d.hi - d.lo) / 2 * 100) || 1} ст.</i>`}<span class="colbox"><span class="col" style="height:${30 + Math.round((d.price - lo) / span * 54)}px"></span></span><span class="dl">${d.today && isFresh(d.date) ? 'днес' : wd(d.date)}<br>${dmy(d.date)}</span></div>`).join('');
@@ -914,6 +915,11 @@ function drawOil() {
   const d = unit === 'литър' ? 3 : 2;
   $('#oilstats').innerHTML = `<div>Сега<b class="num">${fmt(last, d)} ${cur}</b></div><div>За периода<b class="num" style="color:var(${last < first ? '--down' : '--up'})">${pct((last / first - 1) * 100)}</b></div><div>Най-ниско<b class="num">${fmt(min, d)}</b></div><div>Най-високо<b class="num">${fmt(max, d)}</b></div>`;
   $('#oilsub').textContent = { brent: 'Brent, северноморски петрол: еталонът за Европа', wti: 'WTI, американски петрол', diesel: 'Дизел (ULSD) на борсата, без данъци', gasoline: 'Бензин (RBOB) на борсата, без данъци' }[s] + ', ' + cur + ' за ' + unit;
+  // Смяна на месечния договор: цената прескача, без пазарът да се е променил толкова. Казва се, вместо да изглежда като спад
+  const ci = OIL.cols.indexOf(s), ai = OIL.cols.indexOf(s + '_adj'), rr = OIL.rows.filter((r) => r[ci] != null && ai >= 0 && r[ai] != null).slice(-22);
+  const roll = rr.slice(1).map((r, i) => ({ d: r[0], raw: (r[ci] / rr[i][ci] - 1) * 100, real: (r[ai] / rr[i][ai] - 1) * 100 })).filter((x) => Math.abs(x.raw - x.real) >= 1.5 && x.d >= rr[0][0]).filter((x) => x.d >= new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10)).at(-1);
+  $('#oilroll').hidden = !roll;
+  if (roll) $('#oilroll').textContent = `На ${dmy(roll.d)} борсата премина към следващия месечен договор. На графиката се вижда ${pct(roll.raw)}, а истинската промяна за деня е ${pct(roll.real)}. Прогнозата ползва истинската.`;
   const ctx = $('#oilchart').getContext('2d'), grad = ctx.createLinearGradient(0, 0, 0, 320);
   grad.addColorStop(0, acc + '40'); grad.addColorStop(1, acc + '00');
   const data = { labels: pts.map((p) => label(p[0])), datasets: [{ data: pts.map((p) => p[1]), borderColor: acc, backgroundColor: grad, fill: true, tension: .3, borderWidth: 2, pointRadius: gGran() === 'd' ? 0 : 3, pointHoverRadius: 4, pointBackgroundColor: acc }] };

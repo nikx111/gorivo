@@ -18,6 +18,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { learn, apply, accuracy, band, weekdays, weekdayShift, HORIZONS } from './learn.mjs';
+import { weekChange, logForecast } from './market.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const envFile = path.join(here, '.env');
@@ -330,9 +331,8 @@ for (const [code, f] of Object.entries(bg)) {
   f.weekdays = { eff: W.eff, n: W.n, weeks: W.weeks };
 }
 for (const [code, f] of Object.entries(bg)) for (const a of f.suspect ? [] : f.ahead) {
-  const i = fcs.findIndex((r) => r.made === f.date && r.target === a.date && r.fuel === code);
   const row = { made: f.date, target: a.date, fuel: code, base: f.price, raw: a.raw, pred: a.price, method: f.method };
-  if (i >= 0) fcs[i] = row; else fcs.push(row);
+  logForecast(fcs, row);
 }
 writeFileSync(fcFile, 'made,target,fuel,base,raw,pred,method\n' + fcs.map((r) => [r.made, r.target, r.fuel, r.base, r.raw, r.pred, r.method].join(',')).join('\n') + '\n');
 const acc = Object.fromEntries(Object.keys(bg).map((c) => [c, accuracy(fcs, actual, c, TODAY)]));
@@ -412,10 +412,11 @@ try {
     }
   }
   // Проверка: американският дизел (основата на модела) и европейският газьол трябва да се движат заедно
-  const old = rows.find((r) => days7(r[0]));
+  const old = rows.findLast((r) => days7(r[0]));
   if (old && gasoil) {
-    const ice7 = (gasoil / +old[1] - 1) * 100, ho = oil.rows.filter((r) => r[col('diesel')] != null), hoNow = ho.at(-1)[col('diesel')], hoOld = [...ho].reverse().find((r) => r[0] <= old[0])?.[col('diesel')];
-    if (hoOld) { const us7 = (hoNow / hoOld - 1) * 100; ck(Math.abs(us7 - ice7) <= 4, 'Дизел: САЩ и Европа се различават с най-много 4% за седмица', 'За седмица: ULSD ' + n2(us7, 1) + '%, ICE газьол ' + n2(ice7, 1) + '%'); }
+    const ice7 = (gasoil / +old[1] - 1) * 100, us = weekChange(oil, 'diesel', old[0]);
+    // газьолът се записва сутрин, затова отговаря на затварянето от предния борсов ден
+    if (us) { const us7 = us.usd; ck(Math.abs(us7 - ice7) <= 4, 'Дизел: САЩ и Европа се различават с най-много 4% за седмица', 'За седмица: ULSD ' + n2(us7, 1) + '%, ICE газьол ' + n2(ice7, 1) + '%'); }
   } else if (gasoil) ck(true, 'Европейски газьол (ICE): събира се история', n2(gasoil) + ' $/т днес, записани дни: ' + rows.length);
 }
 try {
@@ -440,11 +441,11 @@ for (const f of Object.values(bg)) if (f.suspect) ck(false, f.name + ': съмн
 const failed = checks.filter((c) => !c.ok);
 console.log('Проверки: ' + (checks.length - failed.length) + ' от ' + checks.length + ' са наред' + (failed.length ? ' (' + failed.map((c) => c.name).join('; ') + ')' : ''));
 
-const brentCh = pressure({ src: 'BZ=F', w: 1 }, 1).ch;
+const week = (n) => weekChange(oil, n)?.eur ?? 0, brentCh = week('brent');
 const latest = {
   updated: new Date().toISOString(), date: TODAY, bg, brands, countries, bno, checks, live, gasoil: latestGasoil,
   model: model ? { bulletin: model.bulletin_date, fuels: Object.fromEntries(Object.entries(model.fuels).map(([k, v]) => [k, { check: v.check, driver: v.driver, gap: v.gap }])) } : null,
-  oil: { brent: oil.rows.at(-1)[col('brent')], brentWeek: brentCh, eurusd: fxLast, dieselWeek: pressure({ src: 'HO=F', w: 1 }, 1).ch, gasolineWeek: pressure({ src: 'RB=F', w: 1 }, 1).ch },
+  oil: { brent: oil.rows.at(-1)[col('brent')], brentWeek: brentCh, eurusd: fxLast, dieselWeek: week('diesel'), gasolineWeek: week('gasoline') },
   fuelo: { calls, remaining: Number.isFinite(remaining) ? remaining : null, limit: 100 },
 };
 writeJson(path.join(siteData, 'latest.json'), latest);
