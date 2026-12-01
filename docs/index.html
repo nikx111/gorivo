@@ -193,9 +193,9 @@ section { margin-top: 28px; }
 .advice .verdict.wait { color: var(--down); } .advice .verdict.now { color: var(--up); }
 .advice p { margin: 0; color: var(--muted); font-size: 14px; }
 .advice .save { font-size: 14px; color: var(--text); }
-.dbars { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; align-items: end; }
+.dbars { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; align-items: start; }
 .dbar { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); text-align: center; line-height: 1.25; }
-.dbar .colbox { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 72px; }
+.dbar .colbox { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 84px; margin-top: 4px; }
 .dbar .col { width: 100%; max-width: 44px; border-radius: 7px 7px 3px 3px; background: color-mix(in srgb, var(--flat) 32%, var(--surface)); border: 1px solid color-mix(in srgb, var(--flat) 55%, var(--surface)); }
 .dbar.best .col { background: var(--down); border-color: var(--down); }
 .dbar.today .col { background: var(--accent-soft); border-color: var(--accent); }
@@ -851,9 +851,9 @@ function renderWhen() {
     <div class="verdict ${cls}">${verdict}</div><p>${text}</p>
     ${saveTxt ? `<div class="save">${saveTxt}</div>` : ''}
     <p style="font-size:12.5px">${isFresh(f.date) ? 'Днес' : 'На ' + dmy(f.date)} средно ${fmt(f.price)} € в страната. Диапазонът идва от реалните грешки на прогнозата: в 8 от 10 случая цената е вътре в него.</p>`;
-  const lo = Math.min(...days.map((d) => d.price)), hi = Math.max(...days.map((d) => d.price)), span = Math.max(hi - lo, 0.06);
+  const lo = Math.min(...days.map((d) => d.price)), hi = Math.max(...days.map((d) => d.price)), span = Math.max(hi - lo, 0.04);
   $('#dbars').innerHTML = days.map((d) => `<div class="dbar ${d.today ? 'today' : ''} ${best && d === best ? 'best' : ''}">
-      <b>${fmt(d.price)}</b>${d.today ? '<i class="rng2">&nbsp;</i>' : `<i class="rng2">±${Math.round((d.hi - d.lo) / 2 * 100) || 1} ст.</i>`}<span class="colbox"><span class="col" style="height:${30 + Math.round((d.price - lo) / span * 42)}px"></span></span><span>${d.today ? onDay(d.date) : colDay(d.date)}</span></div>`).join('');
+      <b>${fmt(d.price)}</b>${d.today ? '<i class="rng2">&nbsp;</i>' : `<i class="rng2">±${Math.round((d.hi - d.lo) / 2 * 100) || 1} ст.</i>`}<span class="colbox"><span class="col" style="height:${30 + Math.round((d.price - lo) / span * 54)}px"></span></span><span>${d.today ? onDay(d.date) : colDay(d.date)}</span></div>`).join('');
   const dates = days.map((d) => d.date);
   $('#bydays').innerHTML = `<thead><tr><th>Гориво</th>${dates.map((d, i) => `<th>${i ? colDay(d) : 'Средно ' + onDay(d)}</th>`).join('')}</tr></thead><tbody>` +
     fuelOrder.map((c) => {
