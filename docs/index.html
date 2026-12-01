@@ -853,7 +853,7 @@ function renderWhen() {
     <p style="font-size:12.5px">${isFresh(f.date) ? 'Днес' : 'На ' + dmy(f.date)} средно ${fmt(f.price)} € в страната. Диапазонът идва от реалните грешки на прогнозата: в 8 от 10 случая цената е вътре в него.</p>`;
   const lo = Math.min(...days.map((d) => d.price)), hi = Math.max(...days.map((d) => d.price)), span = Math.max(hi - lo, 0.04);
   $('#dbars').innerHTML = days.map((d) => `<div class="dbar ${d.today ? 'today' : ''} ${best && d === best ? 'best' : ''}">
-      <b>${fmt(d.price)}</b>${d.today ? '<i class="rng2">&nbsp;</i>' : `<i class="rng2">±${Math.round((d.hi - d.lo) / 2 * 100) || 1} ст.</i>`}<span class="colbox"><span class="col" style="height:${30 + Math.round((d.price - lo) / span * 54)}px"></span></span><span>${d.today ? onDay(d.date) : colDay(d.date)}</span></div>`).join('');
+      <b>${fmt(d.price)}</b>${d.today ? '<i class="rng2">&nbsp;</i>' : `<i class="rng2">±${Math.round((d.hi - d.lo) / 2 * 100) || 1} ст.</i>`}<span class="colbox"><span class="col" style="height:${30 + Math.round((d.price - lo) / span * 54)}px"></span></span><span class="dl">${d.today && isFresh(d.date) ? 'днес' : wd(d.date)}<br>${dmy(d.date)}</span></div>`).join('');
   const dates = days.map((d) => d.date);
   $('#bydays').innerHTML = `<thead><tr><th>Гориво</th>${dates.map((d, i) => `<th>${i ? colDay(d) : 'Средно ' + onDay(d)}</th>`).join('')}</tr></thead><tbody>` +
     fuelOrder.map((c) => {
