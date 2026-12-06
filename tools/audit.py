@@ -110,8 +110,10 @@ for c, mf in MODEL.get('fuels', {}).items():
         if near:
             ref = sum(near) / len(near)
             ok(abs(p / ref - 1) <= 0.05, f'Бюлетин на ЕК {c} {t}: съвпада с Fuelo', f'ЕК {p:.3f}, Fuelo {ref:.3f}')
+# А98 и премиум ползват модела на А95 и дизела, газта само промяната му, затова се сравняват само тези две
 for c, f in bg.items():
-    if c in ('gasoline', 'diesel') and f.get('modelToday'):  # А98 и премиум ползват модела на А95 и дизела, газта само промяната ok(abs(f['price'] / f['modelToday'] - 1) <= 0.04, f"{f['name']}: моделът стига до цената", f"модел {f['modelToday']:.3f}, Fuelo {f['price']}")
+    if c in ('gasoline', 'diesel') and f.get('modelToday'):
+        ok(abs(f['price'] / f['modelToday'] - 1) <= 0.04, f"{f['name']}: моделът стига до цената", f"модел {f['modelToday']:.3f}, Fuelo {f['price']}")
 bad = [c for c in L['checks'] if not c['ok']]
 ok(not bad, 'Всички проверки на сайта минават', '; '.join(c['name'] + ': ' + c['detail'] for c in bad))
 
