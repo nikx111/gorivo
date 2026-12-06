@@ -102,6 +102,19 @@ for co in L['countries']:
             ok(0.5 < p['price'] < 4, f"{co['name']} {c}: цената е правдоподобна", f"{p['price']:.3f}")
             if days(p.get('date', pdate), pdate) > 7: ok(False, f"{co['name']} {c}: цената е по-стара от 7 дни", p['date'])
 
+# 4б. Бюлетинът на ЕК, който моделът ползва, трябва да съвпада с Fuelo (грешна седмица от ЕК изкривява модела)
+MODEL = json.load(open(REPO / 'docs/data/model.json'))
+for c, mf in MODEL.get('fuels', {}).items():
+    for t, p in mf.get('weekly', [])[-6:]:
+        near = [float(r['price']) for (d, f), r in H.items() if f == c and abs(days(t, d)) <= 3]
+        if near:
+            ref = sum(near) / len(near)
+            ok(abs(p / ref - 1) <= 0.05, f'Бюлетин на ЕК {c} {t}: съвпада с Fuelo', f'ЕК {p:.3f}, Fuelo {ref:.3f}')
+for c, f in bg.items():
+    if c in ('gasoline', 'diesel') and f.get('modelToday'):  # А98 и премиум ползват модела на А95 и дизела, газта само промяната ok(abs(f['price'] / f['modelToday'] - 1) <= 0.04, f"{f['name']}: моделът стига до цената", f"модел {f['modelToday']:.3f}, Fuelo {f['price']}")
+bad = [c for c in L['checks'] if not c['ok']]
+ok(not bad, 'Всички проверки на сайта минават', '; '.join(c['name'] + ': ' + c['detail'] for c in bad))
+
 # 5. Борсата: седмичната промяна, преизчислена наново
 cols = OIL['cols']
 fx = cols.index('eurusd')

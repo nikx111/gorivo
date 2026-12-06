@@ -378,6 +378,10 @@ if (model) {
     if (b && f) { const dd = (f.price / b[1] - 1) * 100; ck(Math.abs(dd) <= 5, name + ': Fuelo срещу бюлетина на ЕК', 'Fuelo ' + n2(f.price) + ' €, ЕК за ' + b[0] + ': ' + n2(b[1]) + ' € (' + n2(dd, 1) + '%)'); }
     if (f?.modelToday) { const dd = (f.price / f.modelToday - 1) * 100; ck(Math.abs(dd) <= 4, name + ': моделът стига до днешната цена', 'По модела ' + n2(f.modelToday) + ' €, Fuelo ' + n2(f.price) + ' € (' + n2(dd, 1) + '%)'); }
   }
+  // Седмица от бюлетина, която се разминава с Fuelo с над 5%, е грешка на ЕК: моделът не я ползва (model.py), казва се тук
+  const FN = { gasoline: 'А95', diesel: 'Дизел', lpg: 'Газ' };
+  for (const x of model.dropped || []) if (Date.parse(TODAY) - Date.parse(x.date) <= 21 * 864e5)
+    ck(true, FN[x.fuel] + ': грешна седмица в бюлетина на ЕК не се ползва', 'ЕК за ' + x.date + ': ' + n2(x.ek) + ' €, Fuelo тогава ' + n2(x.fuelo) + ' €');
   const age = (Date.parse(TODAY) - Date.parse(model.bulletin_date)) / 864e5;
   ck(age <= 14, 'Бюлетинът на ЕК е пресен', 'Последна седмица: ' + model.bulletin_date);
   for (const [code, name] of [['gasoline', 'А95'], ['diesel', 'Дизел']]) {

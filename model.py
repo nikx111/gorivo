@@ -13,7 +13,7 @@
 
 Пише docs/data/model.json: коефициенти, проверка, седмичната история и прогнозата по дни (в мащаба на бюлетина).
 """
-import datetime as dt, io, json, os, sys, urllib.request
+import csv, datetime as dt, io, json, os, sys, urllib.request
 import numpy as np, openpyxl
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -48,6 +48,28 @@ def bulletin():
                 if isinstance(r[i], (int, float)) and r[i] > 0:
                     d[key + ':' + c] = r[i] / 1000
     return out
+
+
+def drop_bad_weeks(bul):
+    """Седмица от бюлетина, която се разминава с над 5% със средната цена от Fuelo за същите дни, е грешка
+    в бюлетина (на 30.11.2026 А95 в България +10 ст. и газ -10 ст., докато Fuelo и дизелът стоят): не се ползва."""
+    fuelo = {}
+    try:
+        for r in csv.DictReader(open(os.path.join(HERE, 'data/history.csv'))):
+            if ':' not in r['fuel']:
+                fuelo.setdefault(r['fuel'], {})[dt.date.fromisoformat(r['date'])] = float(r['price'])
+    except FileNotFoundError:
+        return []
+    dropped = []
+    for t, w in bul.items():
+        for col, fuel in [('euro95', 'gasoline'), ('diesel', 'diesel'), ('LPG', 'lpg')]:
+            near = [v for d, v in fuelo.get(fuel, {}).items() if abs((d - t).days) <= 3]
+            if 'with:' + col in w and near:
+                ref = sum(near) / len(near)
+                if abs(w['with:' + col] / ref - 1) > 0.05:
+                    dropped.append({'date': t.isoformat(), 'fuel': fuel, 'ek': round(w['with:' + col], 4), 'fuelo': round(ref, 4)})
+                    w.pop('with:' + col, None); w.pop('wo:' + col, None)
+    return dropped
 
 
 def yahoo(sym):
@@ -104,14 +126,17 @@ def step(P, C, ab, b, L):
 def main():
     today = dt.date.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else dt.datetime.now(dt.timezone(dt.timedelta(hours=2))).date()
     bul = bulletin()
+    dropped = drop_bad_weeks(bul)
+    for x in dropped:
+        print('Бюлетин на ЕК: %s за %s е %.3f €, а Fuelo %.3f €: седмицата не се ползва' % (x['fuel'], x['date'], x['ek'], x['fuelo']))
     costs, _ = daily_costs()
     dates = sorted(bul)
     last = dates[-1]
-    res = {'updated': dt.datetime.now(dt.UTC).isoformat(), 'bulletin_date': last.isoformat(), 'fuels': {}}
-    w = bul[last]
+    res = {'updated': dt.datetime.now(dt.UTC).isoformat(), 'bulletin_date': last.isoformat(), 'fuels': {}, 'dropped': dropped}
     res['taxes'] = {}
     for f, c in [('gasoline', 'euro95'), ('diesel', 'diesel')]:
-        if 'with:' + c in w and 'wo:' + c in w:
+        w = next((bul[t] for t in reversed(dates) if 'with:' + c in bul[t] and 'wo:' + c in bul[t]), None)
+        if w:
             vat = w['with:' + c] / 6
             res['taxes'][f] = {'with': w['with:' + c], 'wo': w['wo:' + c], 'vat': vat, 'excise': w['with:' + c] - w['wo:' + c] - vat}
 
