@@ -192,6 +192,7 @@ section { margin-top: 28px; }
 .advice .verdict { font-size: 26px; font-weight: 700; letter-spacing: -.01em; line-height: 1.25; }
 .advice .verdict.wait { color: var(--down); } .advice .verdict.now { color: var(--up); }
 .advice p { margin: 0; color: var(--muted); font-size: 14px; }
+.advice .honest { font-size: 13px; color: var(--text); background: var(--surface-2); border-radius: 9px; padding: 8px 11px; }
 .advice .save { font-size: 14px; color: var(--text); }
 .dbars { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; align-items: start; }
 .dbar { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); text-align: center; line-height: 1.25; }
@@ -820,6 +821,19 @@ $('#myfuel').addEventListener('click', (e) => {
 });
 $('#tank').addEventListener('input', () => { store.set('tank', TANK()); renderWhen(); });
 
+// Честно колко помага прогнозата: сравнява реалните ѝ грешки с „цената остава същата“ по дни напред, за това гориво
+function honesty(code) {
+  const rows = (L.live?.byFuel?.[code] || []).filter((r) => r.n >= 7 && r.mae != null && r.naive != null);
+  const d1 = rows.find((r) => r.h === 1);
+  if (!d1) return '';
+  const st = (x) => fmt(x * 100, 1) + ' цента';
+  const better = rows.filter((r) => r.h >= 2 && r.mae < r.naive - 0.0005).sort((a, b) => b.naive - b.mae - (a.naive - a.mae))[0];
+  let t = d1.mae > d1.naive
+    ? `За следващия ден цената най-често остава същата: досега прогнозата за следващия ден е грешила средно с ${st(d1.mae)}, а „цената остава“ с ${st(d1.naive)}.`
+    : `За следващия ден прогнозата досега е грешила средно с ${st(d1.mae)}, а „цената остава“ с ${st(d1.naive)}.`;
+  t += better ? ` По-полезна е за ${better.h} дни напред: ${st(better.mae)} срещу ${st(better.naive)}.` : ' Засега и за следващите дни не е по-точна от „цената остава“.';
+  return `<p class="honest">${t} Проверени са ${d1.n} дни, затова числата още се местят.</p>`;
+}
 function renderWhen() {
   const code = myFuel || fuelOrder[0], f = L.bg[code];
   const days = [{ date: f.date, price: f.price, today: true }, ...f.ahead];
@@ -851,6 +865,7 @@ function renderWhen() {
   $('#advice').innerHTML = `<div class="what">${myFuel ? 'Твоето гориво: ' + f.name : f.name + ', докато не избереш своето'}</div>
     <div class="verdict ${cls}">${verdict}</div><p>${text}</p>
     ${saveTxt ? `<div class="save">${saveTxt}</div>` : ''}
+    ${honesty(code)}
     <p style="font-size:12.5px">${isFresh(f.date) ? 'Днес' : 'На ' + dmy(f.date)} средно ${fmt(f.price)} € в страната. Диапазонът идва от проверката на модела назад във времето и от реалните му грешки. Цената трябва да е вътре в около 8 от 10 случая.</p>`;
   const lo = Math.min(...days.map((d) => d.price)), hi = Math.max(...days.map((d) => d.price)), span = Math.max(hi - lo, 0.04);
   $('#dbars').innerHTML = days.map((d) => `<div class="dbar ${d.today ? 'today' : ''} ${best && d === best ? 'best' : ''}">
