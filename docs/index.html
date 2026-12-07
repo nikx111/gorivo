@@ -23,28 +23,17 @@
 :root {
   --bg: #f5f6f8; --surface: #ffffff; --surface-2: #f0f2f5; --line: #e3e6eb;
   --text: #14171c; --muted: #5d6573; --faint: #8b93a1;
-  --accent: #e8590c; --accent-soft: #fff1e8; --accent-text: #b8440a; --down-text: #23703a;
+  --accent: #e8590c; --on-accent: #ffffff; --accent-soft: #fff1e8; --accent-text: #b8440a; --down-text: #23703a;
   --up: #c92a2a; --down: #2b8a3e; --flat: #5d6573;
   --up-soft: #fdecec; --down-soft: #e9f6ec;
   --c1: #e8590c; --c2: #1971c2; --c3: #7048e8; --c4: #0c8599;
   --shadow: 0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06);
   --radius: 14px;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0d1014; --surface: #151a21; --surface-2: #1c222b; --line: #262d38;
-    --text: #e9edf2; --muted: #9aa4b2; --faint: #6b7584;
-    --accent: #ff8a3d; --accent-soft: #2a1a10; --accent-text: #ff9a52; --down-text: #51cf66;
-    --up: #ff6b6b; --down: #51cf66; --flat: #9aa4b2;
-    --up-soft: #3a1d1f; --down-soft: #16301d;
-    --c1: #ff8a3d; --c2: #4dabf7; --c3: #9775fa; --c4: #3bc9db;
-    --shadow: none;
-  }
-}
 :root[data-theme="dark"] {
   --bg: #0d1014; --surface: #151a21; --surface-2: #1c222b; --line: #262d38;
   --text: #e9edf2; --muted: #9aa4b2; --faint: #6b7584;
-  --accent: #ff8a3d; --accent-soft: #2a1a10; --accent-text: #ff9a52; --down-text: #51cf66;
+  --accent: #ff8a3d; --on-accent: #1b0f06; --accent-soft: #2a1a10; --accent-text: #ff9a52; --down-text: #51cf66;
   --up: #ff6b6b; --down: #51cf66; --flat: #9aa4b2;
   --up-soft: #3a1d1f; --down-soft: #16301d;
   --c1: #ff8a3d; --c2: #4dabf7; --c3: #9775fa; --c4: #3bc9db;
@@ -53,7 +42,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 .wrap { max-width: 1160px; margin: 0 auto; padding: 0 16px 56px; }
-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 0 18px; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 22px 0 18px; }
 .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; letter-spacing: -.01em; }
 .logo .mark { width: 34px; height: 34px; flex: none; }
 .word { font-weight: 800; font-size: 19px; letter-spacing: .06em; white-space: nowrap; }
@@ -65,7 +54,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .tools { display: flex; gap: 8px; align-items: center; }
 .btn { border: 1px solid var(--line); background: var(--surface); color: var(--text); font: 500 13px Inter, sans-serif; padding: 7px 12px; border-radius: 9px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
 .btn:hover { background: var(--surface-2); }
-.btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .btn svg { width: 14px; height: 14px; }
 .exp:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .fuel { position: relative; }
@@ -176,14 +165,25 @@ h2 { font-size: 17px; margin: 0; letter-spacing: -.01em; }
 .sub { color: var(--muted); font-size: 13px; margin: 2px 0 0; }
 section { margin-top: 28px; }
 #sections > section:first-child { margin-top: 28px; }
-.hero { display: grid; grid-template-columns: 1fr 1.05fr; gap: 28px; padding: 28px; margin-top: 4px; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 28px; padding: 28px; margin-top: 4px; }
 .hero h1 { font-size: 30px; line-height: 1.15; letter-spacing: -.02em; margin: 0 0 10px; }
 .lead { color: var(--muted); font-size: 15.5px; margin: 0 0 20px; max-width: 46ch; }
 .ask { font-weight: 600; font-size: 14px; margin-bottom: 8px; }
 .pick { flex-wrap: wrap; margin-bottom: 14px; }
 .pick button { font-size: 14px; padding: 8px 13px; }
-.hero .pick button[aria-pressed="true"] { background: var(--accent); color: #fff; box-shadow: none; }
+.hero .pick button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); box-shadow: none; }
 .hero-right { display: flex; flex-direction: column; gap: 16px; background: var(--surface-2); border-radius: 12px; padding: 20px; }
+.tankcard { margin-top: 22px; padding: 20px 20px 18px; border-radius: 16px; border: 1px solid var(--line); background: radial-gradient(120% 140% at 100% 0%, var(--accent-soft) 0%, var(--surface) 62%); }
+.tankcard .tk-label { font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.tankcard .tk-sum { display: flex; align-items: baseline; gap: 6px; margin: 6px 0 12px; font: 700 clamp(34px, 11vw, 48px)/1 'JetBrains Mono', monospace; letter-spacing: -.03em; color: var(--text); }
+.tankcard .tk-sum small { font: 600 22px Inter, sans-serif; color: var(--muted); }
+.tankcard .tk-cmp { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: 14px; color: var(--muted); }
+.tk-chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; font-weight: 700; font-size: 14px; }
+.tk-chip svg { width: 15px; height: 15px; }
+.tk-chip.down { background: var(--down-soft); color: var(--down-text); }
+.tk-chip.up { background: var(--up-soft); color: var(--up); }
+.tk-chip.flat { background: var(--surface-2); color: var(--text); }
+.tankcard .tk-note { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
 .tank { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
 .tank input { width: 64px; font: 600 14px 'JetBrains Mono', monospace; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); text-align: right; }
 .tank input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -202,6 +202,15 @@ section { margin-top: 28px; }
 .dbar.today .col { background: var(--accent-soft); border-color: var(--accent); }
 .dbar b { color: var(--text); font-size: 12.5px; font-family: 'JetBrains Mono', monospace; }
 .dbar.best b { color: var(--down); }
+.dbar.dear .col { background: var(--up); border-color: var(--up); }
+.dbar.dear b { color: var(--up); }
+.dlegend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+.dlegend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+td.dear { color: var(--up); font-weight: 700; }
+.advice details.honest summary { cursor: pointer; font-weight: 600; color: var(--accent-text); list-style: none; }
+.advice details.honest summary::-webkit-details-marker { display: none; }
+.advice details.honest summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.advice details.honest p { margin: 6px 0 0; }
 td.cheap { color: var(--down); font-weight: 700; }
 tr.mine td { background: var(--accent-soft); }
 tr.mine td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
@@ -227,12 +236,13 @@ section.sort-ghost { opacity: .4; }
 .chip.up { color: var(--up); } .chip.down { color: var(--down); }
 
 /* Превключватели */
-.seg { display: inline-flex; background: var(--surface-2); border-radius: 10px; padding: 3px; gap: 2px; }
+.seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; background: var(--surface-2); border-radius: 10px; padding: 3px; gap: 2px; }
 .seg button { border: 0; background: transparent; color: var(--muted); font: 500 13px Inter, sans-serif; padding: 6px 11px; border-radius: 8px; cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
 .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .controls { display: flex; gap: 8px; flex-wrap: wrap; }
 .chartbox { padding: 16px 16px 8px; }
+canvas { max-width: 100%; }
 .chartwrap { position: relative; height: 320px; }
 .stats { display: flex; gap: 24px; flex-wrap: wrap; padding: 0 0 12px; }
 .stats div { font-size: 12px; color: var(--muted); }
@@ -268,7 +278,7 @@ td.best { color: var(--down); font-weight: 700; }
 .diff.up { color: var(--up); } .diff.down { color: var(--down); }
 footer { margin-top: 36px; color: var(--faint); font-size: 12.5px; line-height: 1.6; }
 footer a { color: var(--muted); }
-.install { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.install { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 .install:hover { background: var(--accent); filter: brightness(1.05); }
 .install[hidden] { display: none; }
 .ioshint { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 12px; font-size: 14px; }
@@ -283,16 +293,19 @@ footer a { color: var(--muted); }
 .ioshint .x { all: unset; cursor: pointer; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px; color: var(--muted); font-size: 22px; flex: none; }
 .ioshint .x:hover { background: var(--surface-2); color: var(--text); }
 .ioshint .x:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.theme { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 9px; width: 34px; height: 34px; cursor: pointer; display: grid; place-items: center; }
+.theme { border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 999px; min-height: 36px; padding: 0 14px 0 11px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; font: 500 13px Inter, sans-serif; }
+.theme:hover { background: var(--surface-2); }
+.theme:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .theme svg { width: 16px; height: 16px; }
 
 /* На тесен екран таблицата се плъзга настрани; историята остава закована в видимата част */
 @media (max-width: 640px) { .bno { display: none; } }
-@media (max-width: 760px) { .acc { grid-template-columns: 1fr; } .hero { grid-template-columns: 1fr; padding: 20px 16px; gap: 18px; } .hero h1 { font-size: 25px; } .hero-right { padding: 16px; } .advice .verdict { font-size: 22px; } }
+@media (max-width: 760px) { .acc { grid-template-columns: 1fr; } .hero { grid-template-columns: minmax(0, 1fr); padding: 20px 16px; gap: 18px; } .hero h1 { font-size: 25px; } .hero-right { padding: 16px; } .advice .verdict { font-size: 22px; } }
 @media (max-width: 760px) { .dgrid { grid-template-columns: 1fr; position: sticky; left: 0; width: calc(100vw - 66px); } }
 @media (max-width: 980px) { .fuels { grid-template-columns: repeat(3, 1fr); } .split { grid-template-columns: 1fr; } }
 @media (max-width: 640px) {
-  .fuels { grid-template-columns: 1fr 1fr; }
+  .fuels { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .fuels > * { min-width: 0; }
   .fuel .price { font-size: 24px; }
   .fuel { padding: 14px 12px; }
   .next { gap: 2px; }
@@ -323,7 +336,7 @@ footer a { color: var(--muted); }
     <div style="display:flex;gap:12px;align-items:center">
       <div class="meta" id="meta">Зареждане…</div>
       <button class="btn install" id="install" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Инсталирай</span></button>
-      <button class="theme" id="theme" aria-label="Смяна на светла или тъмна тема"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button class="theme" id="theme" type="button" aria-pressed="false"></button>
     </div>
   </header>
 
@@ -341,6 +354,7 @@ footer a { color: var(--muted); }
       <div class="ask">Какво зареждаш?</div>
       <div class="seg pick" id="myfuel" role="group" aria-label="Какво зареждаш"></div>
       <label class="tank">Резервоар <input id="tank" type="number" min="5" max="200" step="5" value="50" inputmode="numeric" aria-label="Литри в резервоара"> литра</label>
+      <div class="tankcard" id="tankcard" aria-live="polite"></div>
     </div>
     <div class="hero-right">
       <div class="advice" id="advice" aria-live="polite"></div>
@@ -350,7 +364,7 @@ footer a { color: var(--muted); }
 
   <main id="sections">
   <section data-sec="when">
-    <div class="head"><div><div class="titlerow"><button class="grip secgrip" data-sec="when" aria-label="Премести блока „Прогноза по дни“: хвани или ползвай стрелките"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></button><h2>Прогноза по дни за всички горива</h2></div><p class="sub">Средна цена в страната, € за литър. Отдолу е диапазонът, в който цената е в 8 от 10 случая. Зелено е денят, в който дори горната граница е под последната известна цена. Отделна бензиностанция или марка може да е над или под средното.</p></div></div>
+    <div class="head"><div><div class="titlerow"><button class="grip secgrip" data-sec="when" aria-label="Премести блока „Прогноза по дни“: хвани или ползвай стрелките"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></button><h2>Прогноза по дни за всички горива</h2></div><p class="sub">Средна цена в страната, € за литър. Отдолу е диапазонът, в който цената е в 8 от 10 случая. Зелено е ден, в който дори горната граница е под последната известна цена, червено: дори долната е над нея. Отделна бензиностанция или марка може да е над или под средното.</p></div></div>
     <div class="card scroll"><table id="bydays"></table></div>
     <p class="scrollhint" data-for="bydays">Плъзни таблицата настрани за още дни</p>
   </section>
@@ -483,13 +497,20 @@ const WD = ['нд', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
 const wd = (s) => WD[new Date(s + 'T12:00:00').getDay()];
 const FUELS = { gasoline: 'А95', gasoline98: 'А98/100', diesel: 'Дизел', dieselplus: 'Премиум дизел', lpg: 'Газ' };
 
-// Тема: системната, с ръчна смяна, запомнена в браузъра
-const saved = (() => { try { return localStorage.getItem('theme'); } catch { return null; } })();
-if (saved) document.documentElement.dataset.theme = saved;
+// Тема: винаги светла (тъмният фон с бели букви изморява очите), тъмна само ако човек я избере с бутона.
+// Нов ключ, за да не остане тъмна от стария избор по системата.
+const saved = (() => { try { return localStorage.getItem('theme-choice'); } catch { return null; } })();
+if (saved === 'dark') document.documentElement.dataset.theme = 'dark';
+const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+// Бутонът казва към какъв режим минава: на светло „Тъмен режим“, на тъмно „Светъл режим“
+const themeLabel = () => { const dark = document.documentElement.dataset.theme === 'dark'; $('#theme').innerHTML = (dark ? SUN : MOON) + (dark ? 'Светъл режим' : 'Тъмен режим'); $('#theme').setAttribute('aria-pressed', String(dark)); };
+themeLabel();
 $('#theme').onclick = () => {
-  const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-  document.documentElement.dataset.theme = dark ? 'light' : 'dark';
-  try { localStorage.setItem('theme', document.documentElement.dataset.theme); } catch {}
+  const dark = document.documentElement.dataset.theme === 'dark';
+  if (dark) delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = 'dark';
+  try { localStorage.setItem('theme-choice', dark ? 'light' : 'dark'); } catch {}
+  themeLabel();
   drawOil(); drawHist(); if (L) { renderBrands(); renderAcc(); }
 };
 
@@ -832,9 +853,42 @@ function honesty(code) {
     ? `За следващия ден цената най-често остава същата: досега прогнозата за следващия ден е грешила средно с ${st(d1.mae)}, а „цената остава“ с ${st(d1.naive)}.`
     : `За следващия ден прогнозата досега е грешила средно с ${st(d1.mae)}, а „цената остава“ с ${st(d1.naive)}.`;
   t += better ? ` По-полезна е за ${better.h} дни напред: ${st(better.mae)} срещу ${st(better.naive)}.` : ' Засега и за следващите дни не е по-точна от „цената остава“.';
-  return `<p class="honest">${t} Проверени са ${d1.n} дни, затова числата още се местят.</p>`;
+  return `<details class="honest"><summary>Колко да вярвам на прогнозата?</summary><p>${t} Проверени са ${d1.n} дни, затова числата още се местят.</p></details>`;
+}
+// Пълен резервоар: колко струва сега и колко струваше преди около месец (Fuelo, а преди да има достатъчно
+// дневна история: седмичният бюлетин на ЕК, превърнат към нивото на Fuelo по седмиците, в които има и двете)
+const WEEKLY_SRC = { gasoline: 'gasoline', diesel: 'diesel', lpg: 'lpg' };
+const addDays = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+const gap = (a, b) => Math.abs(Date.parse(a) - Date.parse(b)) / 864e5;
+function priceAgo(code) {
+  const f = L.bg[code], target = addDays(f.date, -30), daily = HIST.filter((r) => r[1] === code);
+  const near = daily.filter((r) => gap(r[0], target) <= 3).sort((a, b) => gap(a[0], target) - gap(b[0], target))[0];
+  if (near) return { price: near[2], date: near[0], src: 'Fuelo' };
+  const wk = MODEL?.fuels?.[WEEKLY_SRC[code]]?.weekly || [];
+  const ratios = wk.map(([d, p]) => { const n = daily.filter((r) => gap(r[0], d) <= 3); return n.length ? n.reduce((a, r) => a + r[2], 0) / n.length / p : null; }).filter((x) => x).sort((a, b) => a - b);
+  const w = wk.filter((r) => gap(r[0], target) <= 4).sort((a, b) => gap(a[0], target) - gap(b[0], target))[0];
+  const med = ratios.length ? (ratios[Math.floor((ratios.length - 1) / 2)] + ratios[Math.ceil((ratios.length - 1) / 2)]) / 2 : null;
+  if (w && med) return { price: w[1] * med, date: w[0], src: 'ЕК' };
+  const first = daily.sort((a, b) => a[0].localeCompare(b[0]))[0];
+  if (first && gap(first[0], f.date) >= 7) return { price: first[2], date: first[0], src: 'Fuelo' };
+  return null;
+}
+const ARROW = { down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>', up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>' };
+function renderTank() {
+  const code = myFuel || fuelOrder[0], f = L.bg[code], l = TANK(), now = f.price * l, ago = priceAgo(code);
+  let cmp = '<span>Сравнение с минал месец ще има, когато се съберат данни.</span>', note = '';
+  if (ago) {
+    const then = ago.price * l, d = now - then, dir = d <= -0.5 ? 'down' : d >= 0.5 ? 'up' : 'flat';
+    const days = Math.round(gap(ago.date, f.date)), when = days >= 25 ? 'преди месец' : `преди ${days} дни`;
+    cmp = dir === 'flat' ? `<span class="tk-chip flat">колкото ${when}</span><span>${fmt(then)} € на ${dmy(ago.date)}</span>`
+      : `<span class="tk-chip ${dir}">${ARROW[dir]}${fmt(Math.abs(d))} € ${dir === 'down' ? 'по-евтино' : 'по-скъпо'}</span><span>от ${when}, когато беше ${fmt(then)} €</span>`;
+    note = `На литър: ${fmt(f.price)} € ${onDay(f.date)}, ${fmt(ago.price)} € на ${dmy(ago.date)}${ago.src === 'ЕК' ? ' (по седмичния бюлетин на ЕК)' : ''}.`;
+  }
+  $('#tankcard').innerHTML = `<div class="tk-label">Пълен резервоар: ${l} л ${f.name}</div>
+    <div class="tk-sum">${fmt(now)}<small>€</small></div><div class="tk-cmp">${cmp}</div>${note ? `<p class="tk-note">${note}</p>` : ''}`;
 }
 function renderWhen() {
+  renderTank();
   const code = myFuel || fuelOrder[0], f = L.bg[code];
   const days = [{ date: f.date, price: f.price, today: true }, ...f.ahead];
   const dayName = (d) => WDL[new Date(d + 'T12:00:00').getDay()];
@@ -868,13 +922,15 @@ function renderWhen() {
     ${honesty(code)}
     <p style="font-size:12.5px">${isFresh(f.date) ? 'Днес' : 'На ' + dmy(f.date)} средно ${fmt(f.price)} € в страната. Диапазонът идва от проверката на модела назад във времето и от реалните му грешки. Цената трябва да е вътре в около 8 от 10 случая.</p>`;
   const lo = Math.min(...days.map((d) => d.price)), hi = Math.max(...days.map((d) => d.price)), span = Math.max(hi - lo, 0.04);
-  $('#dbars').innerHTML = days.map((d) => `<div class="dbar ${d.today ? 'today' : ''} ${best && d === best ? 'best' : ''}">
-      <b>${fmt(d.price)}</b>${d.today ? '<i class="rng2">&nbsp;</i>' : `<i class="rng2">±${Math.round((d.hi - d.lo) / 2 * 100) || 1} ст.</i>`}<span class="colbox"><span class="col" style="height:${30 + Math.round((d.price - lo) / span * 54)}px"></span></span><span class="dl">${d.today && isFresh(d.date) ? 'днес' : wd(d.date)}<br>${dmy(d.date)}</span></div>`).join('');
+  const tone = (d) => (d.today ? 'today' : d.hi != null && f.price - d.hi >= 0.005 ? 'best' : d.lo != null && d.lo - f.price >= 0.005 ? 'dear' : '');
+  $('#dbars').innerHTML = days.map((d) => `<div class="dbar ${tone(d)}">
+      <b>${fmt(d.price)}</b>${d.today ? '<i class="rng2">&nbsp;</i>' : `<i class="rng2">±${Math.round((d.hi - d.lo) / 2 * 100) || 1} ст.</i>`}<span class="colbox"><span class="col" style="height:${30 + Math.round((d.price - lo) / span * 54)}px"></span></span><span class="dl">${d.today && isFresh(d.date) ? 'днес' : wd(d.date)}<br>${dmy(d.date)}</span></div>`).join('')
+    + `<div class="dlegend" style="grid-column:1/-1"><span><i style="background:var(--down)"></i>по-евтино</span><span><i style="background:var(--up)"></i>по-скъпо</span><span><i style="background:color-mix(in srgb, var(--flat) 32%, var(--surface))"></i>в рамките на грешката</span></div>`;
   const dates = days.map((d) => d.date);
   $('#bydays').innerHTML = `<thead><tr><th>Гориво</th>${dates.map((d, i) => `<th>${i ? colDay(d) : 'Средно ' + onDay(d)}</th>`).join('')}</tr></thead><tbody>` +
     fuelOrder.map((c) => {
       const g = L.bg[c], row = [g.price, ...g.ahead.map((a) => a.price)], m = Math.min(...row), rg = [null, ...g.ahead];
-      return `<tr class="${c === myFuel ? 'mine' : ''}"><td class="brand">${g.name}</td>${row.map((v, i) => `<td class="num ${i && v === m && g.price - rg[i].hi >= 0.005 ? 'cheap' : ''}">${i ? '~' : ''}${fmt(v)}${!i && g.date !== f.date ? `<span class="lbl">на ${dmy(g.date)}</span>` : ''}${i ? `<span class="lbl">${fmt(rg[i].lo)} до ${fmt(rg[i].hi)}</span>` : ''}</td>`).join('')}</tr>`;
+      return `<tr class="${c === myFuel ? 'mine' : ''}"><td class="brand">${g.name}</td>${row.map((v, i) => `<td class="num ${i && g.price - rg[i].hi >= 0.005 ? 'cheap' : i && rg[i].lo - g.price >= 0.005 ? 'dear' : ''}">${i ? '~' : ''}${fmt(v)}${!i && g.date !== f.date ? `<span class="lbl">на ${dmy(g.date)}</span>` : ''}${i ? `<span class="lbl">${fmt(rg[i].lo)} до ${fmt(rg[i].hi)}</span>` : ''}</td>`).join('')}</tr>`;
     }).join('') + '</tbody>';
 }
 
