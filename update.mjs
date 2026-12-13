@@ -18,7 +18,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { learn, apply, accuracy, band, weekdays, weekdayShift, HORIZONS } from './learn.mjs';
-import { weekChange, logForecast } from './market.mjs';
+import { weekChange, logForecast, iceCandidates } from './market.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const envFile = path.join(here, '.env');
@@ -393,10 +393,10 @@ if (model) {
 // затова газьолът се записва всеки ден в data/ice-gasoil.csv и така се трупа собствена история.
 let gasoil = null;
 try {
-  const r = await fetch('https://scanner.tradingview.com/futures/scan', { method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0' }, body: JSON.stringify({ symbols: { tickers: ['ICEEUR:BRN1!', 'ICEEUR:BRN2!', 'ICEEUR:ULS1!', ...iceMonths('BRN')] }, columns: ['close'] }) });
-  const got = Object.fromEntries(((await r.json()).data || []).map((x) => [x.s, x.d[0]]));
+  const r = await fetch('https://scanner.tradingview.com/futures/scan', { method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0' }, body: JSON.stringify({ symbols: { tickers: ['ICEEUR:BRN1!', 'ICEEUR:BRN2!', 'ICEEUR:ULS1!', ...iceMonths('BRN')] }, columns: ['close', 'change'] }) });
+  const rowsIce = (await r.json()).data || [], got = Object.fromEntries(rowsIce.map((x) => [x.s, x.d[0]]));
   // Около изтичането на договора Yahoo и ICE може да показват различни месеци: сравняваме с по-близкия
-  const y = oil.rows.at(-1)[col('brent')], ices = ['ICEEUR:BRN1!', 'ICEEUR:BRN2!', ...iceMonths('BRN')].map((t) => got[t]).filter(Boolean);
+  const want = ['ICEEUR:BRN1!', 'ICEEUR:BRN2!', ...iceMonths('BRN')], y = oil.rows.at(-1)[col('brent')], ices = iceCandidates(rowsIce.filter((x) => want.includes(x.s)).map((x) => x.d));
   if (ices.length) { const ice = ices.reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a)), dd = (y / ice - 1) * 100; ck(Math.abs(dd) <= 1.5, 'Brent: Yahoo срещу ICE', 'Yahoo ' + n2(y) + ' $, ICE ' + n2(ice) + ' $ (' + n2(dd, 1) + '%)'); }
   if (got['ICEEUR:ULS1!']) gasoil = got['ICEEUR:ULS1!'];
 } catch {}

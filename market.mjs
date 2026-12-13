@@ -14,3 +14,15 @@ export function logForecast(fcs, row) {
   if (fcs.some((r) => r.made === row.made && r.target === row.target && r.fuel === row.fuel)) return false;
   fcs.push(row); return true;
 }
+
+// Цени от ICE за сравнение: сегашната и затварянето на предишната сесия. Yahoo понякога е още на петъчното
+// затваряне, когато ICE вече показва следващата сесия (13.12.2026: Yahoo 83,04 $, ICE 87,51 $ при +5,4%).
+export function iceCandidates(rows) {
+  const out = [];
+  for (const [close, change] of rows) {
+    if (!(close > 0)) continue;
+    out.push(close);
+    if (Number.isFinite(change) && change > -90) out.push(close / (1 + change / 100));
+  }
+  return out;
+}

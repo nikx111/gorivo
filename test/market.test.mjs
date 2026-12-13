@@ -14,3 +14,10 @@ test('по-късно пускане не променя записана про
   logForecast(a, r); logForecast(a, { ...r, pred: 2 });
   assert.deepEqual(a.map((x) => x.pred), [1]);
 });
+
+import { iceCandidates } from '../market.mjs';
+test('ICE: сравнява и с предишното затваряне, ако сесиите се разминават', () => {
+  const c = iceCandidates([[87.51, 5.3829479768786115], [89.5, null], [0, 1]]);
+  assert.ok(c.some((x) => Math.abs(x - 83.04) < 0.01));
+  assert.equal(c.length, 3);
+});
