@@ -21,3 +21,15 @@ test('ICE: сравнява и с предишното затваряне, ак�
   assert.ok(c.some((x) => Math.abs(x - 83.04) < 0.01));
   assert.equal(c.length, 3);
 });
+
+import { modelLoses } from '../market.mjs';
+const accOf = (pairs) => pairs.map(([maeRaw, naive], i) => ({ h: i + 1, n: 13, maeRaw, naive }));
+test('газ: моделът губи навсякъде, затова „цената остава“', () => {
+  assert.equal(modelLoses(accOf([[0.0028, 0.0024], [0.0045, 0.0040], [0.0059, 0.0057], [0.0064, 0.0062], [0.0085, 0.0077]])), true);
+});
+test('дизел: равен на 5 дни, затова остава моделът', () => {
+  assert.equal(modelLoses(accOf([[0.0068, 0.0056], [0.0114, 0.0094], [0.0156, 0.0131], [0.0183, 0.016], [0.0207, 0.0207]])), false);
+});
+test('без достатъчно проверени дни не се пипа', () => {
+  assert.equal(modelLoses([{ h: 5, n: 3, maeRaw: 1, naive: 0.1 }]), false);
+});

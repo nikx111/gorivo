@@ -859,6 +859,10 @@ function honesty(code) {
   const d1 = rows.find((r) => r.h === 1);
   if (!d1) return '';
   const st = (x) => fmt(x * 100, 1) + ' цента';
+  if (L.bg[code]?.flat) {
+    const h5 = rows.find((r) => r.h === 5 && r.maeRaw != null) || d1;
+    return `<details class="honest"><summary>Колко да вярвам на прогнозата?</summary><p>За ${L.bg[code].name} засега показвам „цената остава“: досега моделът е грешил повече от това просто правило, за ${h5.h} дни напред средно ${st(h5.maeRaw)} срещу ${st(h5.naive)}. Щом стане по-точен, прогнозата се връща сама.</p></details>`;
+  }
   const better = rows.filter((r) => r.h >= 2 && r.mae < r.naive - 0.0005).sort((a, b) => b.naive - b.mae - (a.naive - a.mae))[0];
   let t = d1.mae > d1.naive
     ? `За следващия ден цената най-често остава същата: досега прогнозата за следващия ден е грешила средно с ${st(d1.mae)}, а „цената остава“ с ${st(d1.naive)}.`

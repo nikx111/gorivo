@@ -18,7 +18,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { learn, apply, accuracy, band, weekdays, weekdayShift, HORIZONS } from './learn.mjs';
-import { weekChange, logForecast, iceCandidates } from './market.mjs';
+import { weekChange, logForecast, iceCandidates, modelLoses, SMALL_STEP } from './market.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const envFile = path.join(here, '.env');
@@ -323,8 +323,12 @@ for (const [code, f] of Object.entries(bg)) {
   // Дни от седмицата и празници: научени от дневната история на средната цена
   const W = weekdays(hist.filter((r) => r.fuel === code).map((r) => [r.date, r.price]));
   const q80 = model?.fuels?.[BASE[code]]?.check?.q80;
+  const flat = modelLoses(accuracy(fcs, actual, code, TODAY));
+  f.flat = flat;
   f.ahead.forEach((a, i) => {
-    const p = apply(Lr, f.price, a.raw, i + 1) + weekdayShift(W, f.date, i + 1), w = band(fcs, actual, code, TODAY, i + 1, q80);
+    let p = apply(Lr, f.price, a.raw, i + 1) + weekdayShift(W, f.date, i + 1);
+    const w = band(fcs, actual, code, TODAY, i + 1, q80);
+    if (flat || (i === 0 && Math.abs(p - f.price) < SMALL_STEP)) p = f.price;
     a.price = +p.toFixed(3); a.lo = +(p - w).toFixed(3); a.hi = +(p + w).toFixed(3);
   });
   f.learn = learned[code];

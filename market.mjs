@@ -26,3 +26,16 @@ export function iceCandidates(rows) {
   }
   return out;
 }
+
+// Гориво, за което моделът е по-неточен от „цената остава“ и за 5 дни напред, и средно по всички дни
+// (по сурови прогнози, които се записват винаги, затова решението не се върти в кръг): показва се „цената остава“.
+// Само се връща към модела, щом той стане по-точен.
+export function modelLoses(acc) {
+  const rows = (acc || []).filter((r) => r.n >= 10 && r.maeRaw != null && r.naive > 0);
+  const h5 = rows.find((r) => r.h === 5);
+  if (!h5 || rows.length < 3) return false;
+  const ratio = rows.reduce((s, r) => s + r.maeRaw / r.naive, 0) / rows.length;
+  return h5.maeRaw > h5.naive * 1.03 && ratio > 1.03;
+}
+// За следващия ден: промяна под половин цент почти никога не се случва (цените се сменят на стъпки), затова се показва „без промяна“
+export const SMALL_STEP = 0.005;
