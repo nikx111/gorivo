@@ -454,7 +454,7 @@ footer a { color: var(--muted); }
       <div class="controls"><div class="seg" id="accfuel" role="group" aria-label="Гориво"><button data-v="gasoline" aria-pressed="true">А95</button><button data-v="diesel">Дизел</button><button data-v="lpg">Газ</button></div></div>
     </div>
     <div class="acc" id="acc"></div>
-    <div class="card" style="margin-top:12px"><div class="learnhead"><b>Как се учи от грешките си</b><span class="sub" style="margin:0">Всяка прогноза се сравнява с реалната цена, когато денят дойде. От грешките се смятат две поправки: колко бързо реално се движат цените и дали оценката системно е по-висока или по-ниска. Поправките растат постепенно, докато се събират проверени дни.</span></div><div class="scroll"><table id="learn"></table></div><p class="note" id="learnweek"></p></div>
+    <div class="card" style="margin-top:12px"><div class="learnhead"><b>Как се учи от грешките си</b><span class="sub" style="margin:0">Всяка прогноза се сравнява с реалната цена, когато денят дойде. От всички проверени прогнози се смята каква част от предвидената промяна наистина се случва. <span id="learnshare"></span> В таблицата е средната грешка досега в центове за литър, а до нея грешката, ако просто се каже, че цената остава.</span></div><div class="scroll"><table id="learn"></table></div><p class="note" id="learnweek"></p></div>
     <div class="card chartbox" style="margin-top:12px"><div class="head" style="margin-bottom:4px"><p class="sub" style="margin:0">Промяна на цената за седмица, центове: колони е реалната, линия е оценката</p></div><div class="chartwrap" style="height:240px"><canvas id="accchart" aria-label="Реална и предсказана промяна по седмици"></canvas></div></div>
   </section>
 
@@ -858,16 +858,17 @@ function honesty(code) {
   const rows = (L.live?.byFuel?.[code] || []).filter((r) => r.n >= 7 && r.mae != null && r.naive != null);
   const d1 = rows.find((r) => r.h === 1);
   if (!d1) return '';
-  const st = (x) => fmt(x * 100, 1) + ' цента';
+  /* две числа, които се закръглят еднакво, се показват с още един знак, за да се вижда кое е по-малко */
+  const vs = (a, b, mid) => { const k = fmt(a * 100, 1) === fmt(b * 100, 1) ? 2 : 1; return fmt(a * 100, k) + ' цента' + mid + fmt(b * 100, k) + ' цента'; };
   if (L.bg[code]?.flat) {
     const h5 = rows.find((r) => r.h === 5 && r.maeRaw != null) || d1;
-    return `<details class="honest"><summary>Колко да вярвам на прогнозата?</summary><p>За ${L.bg[code].name} засега показвам „цената остава“: досега моделът е грешил повече от това просто правило, за ${h5.h} дни напред средно ${st(h5.maeRaw)} срещу ${st(h5.naive)}. Щом стане по-точен, прогнозата се връща сама.</p></details>`;
+    return `<details class="honest"><summary>Колко да вярвам на прогнозата?</summary><p>За ${L.bg[code].name} засега показвам „цената остава“: досега моделът е грешил повече от това просто правило, за ${h5.h} дни напред средно ${vs(h5.maeRaw, h5.naive, ' срещу ')}. Щом стане по-точен, прогнозата се връща сама.</p></details>`;
   }
   const better = rows.filter((r) => r.h >= 2 && r.mae < r.naive - 0.0005).sort((a, b) => b.naive - b.mae - (a.naive - a.mae))[0];
   let t = d1.mae > d1.naive
-    ? `За следващия ден цената най-често остава същата: досега прогнозата за следващия ден е грешила средно с ${st(d1.mae)}, а „цената остава“ с ${st(d1.naive)}.`
-    : `За следващия ден прогнозата досега е грешила средно с ${st(d1.mae)}, а „цената остава“ с ${st(d1.naive)}.`;
-  t += better ? ` По-полезна е за ${better.h} дни напред: ${st(better.mae)} срещу ${st(better.naive)}.` : ' Засега и за следващите дни не е по-точна от „цената остава“.';
+    ? `За следващия ден цената най-често остава същата: досега прогнозата за следващия ден е грешила средно с ${vs(d1.mae, d1.naive, ', а „цената остава“ с ')}.`
+    : `За следващия ден прогнозата досега е грешила средно с ${vs(d1.mae, d1.naive, ', а „цената остава“ с ')}.`;
+  t += better ? ` По-полезна е за ${better.h} дни напред: ${vs(better.mae, better.naive, ' срещу ')}.` : ' Засега и за следващите дни не е по-точна от „цената остава“.';
   return `<details class="honest"><summary>Колко да вярвам на прогнозата?</summary><p>${t} Проверени са ${d1.n} дни, затова числата още се местят.</p></details>`;
 }
 // Пълен резервоар: колко струва сега и колко струваше преди около месец (Fuelo, а преди да има достатъчно
@@ -1087,14 +1088,14 @@ function renderWeek() {
 }
 function renderLearn() {
   renderWeek();
-  const lv = L.live; if (!lv?.learned) { $('#learn').innerHTML = ''; return; }
-  const ct = (x) => (x == null ? 'няма' : '±' + fmt(x * 100, 2) + ' ст.');
-  const speed = (l) => (l.n < 3 ? 'още учи' : l.s < 0.95 ? 'по-бавно, ×' + fmt(l.s) : l.s > 1.05 ? 'по-бързо, ×' + fmt(l.s) : 'точна');
-  $('#learn').innerHTML = `<thead><tr><th>Гориво</th><th>Проверени</th><th>Грешка за утре</th><th>Без поправка</th><th>Скорост</th><th>Поправка за утре</th></tr></thead><tbody>` +
+  const lv = L.live; if (!lv?.byFuel) { $('#learn').innerHTML = ''; return; }
+  const ct = (x) => (x == null ? 'няма' : '±' + fmt(x * 100, 2));
+  const sh = lv.learned?.share, pc = (x) => Math.round(x * 100) + '%';
+  $('#learnshare').textContent = sh ? `Сега от предвидената промяна се случват средно ${pc(sh[0])} за 1 ден и ${pc(sh[4])} за 5 дни напред, затова се показва само тази част от нея.` : '';
+  $('#learn').innerHTML = `<thead><tr><th>Гориво</th><th>Проверени</th><th>1 ден напред</th><th>„цената остава“</th><th>5 дни напред</th><th>„цената остава“</th></tr></thead><tbody>` +
     fuelOrder.map((c) => {
-      const l = lv.learned[c], a = lv.byFuel?.[c]?.[0]; if (!l) return '';
-      const corr = l.corr[0];
-      return `<tr class="${c === myFuel ? 'mine' : ''}"><td class="brand">${L.bg[c].name}</td><td class="num">${a?.n ?? 0}</td><td class="num">${ct(a?.mae)}</td><td class="num">${ct(a?.maeRaw)}</td><td>${speed(l)}</td><td class="num">${Math.abs(corr) < 0.0005 ? 'няма' : (corr > 0 ? '+' : '−') + fmt(Math.abs(corr) * 100, 1) + ' ст.'}</td></tr>`;
+      const a = lv.byFuel[c]?.[0], b = lv.byFuel[c]?.[4]; if (!a) return '';
+      return `<tr class="${c === myFuel ? 'mine' : ''}"><td class="brand">${L.bg[c].name}</td><td class="num">${a.n}</td><td class="num">${ct(a.mae)}</td><td class="num">${ct(a.naive)}</td><td class="num">${ct(b?.mae)}</td><td class="num">${ct(b?.naive)}</td></tr>`;
     }).join('') + '</tbody>';
 }
 

@@ -1,7 +1,7 @@
 // Проверка на ученето с измислени данни: известна истина, която ученето трябва да намери
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { learn, apply, accuracy } from '../learn.mjs';
+import { shares, apply, accuracy } from '../learn.mjs';
 
 const day = (i) => new Date(Date.UTC(2026, 10, 1) + i * 864e5).toISOString().slice(0, 10);
 // Цените реално падат с 0,4 ст. на ден, а суровият модел предвижда 0,8 ст. на ден (два пъти по-бързо) и е с 1 ст. над реалното
@@ -16,38 +16,30 @@ function world(nDays, { speed = 0.5, offset = 0.01 } = {}) {
   return { rows, actual, today: day(nDays - 1), price };
 }
 
-test('без данни няма поправка', () => {
-  const L = learn([], () => undefined, 'diesel', '2026-11-23');
-  assert.equal(L.s, 1);
-  assert.deepEqual(L.corr, [0, 0, 0, 0, 0]);
+test('без данни прогнозата е точно както я дава моделът', () => {
+  assert.deepEqual(shares([], () => undefined, '2026-11-23').share, [1, 1, 1, 1, 1]);
 });
-
-test('с много данни намира, че моделът бърза двойно, и поправката намалява грешката', () => {
+test('намира, че се случва само половината от предвиденото, и грешката намалява', () => {
   const { rows, actual, today } = world(60, { offset: 0 });
-  const L = learn(rows, actual, 'diesel', today);
-  assert.ok(L.s > 0.5 && L.s < 0.75, 'скорост ' + L.s);
-  const acc = accuracy(rows.map((r) => ({ ...r, pred: apply(L, r.base, r.raw, Math.round((Date.parse(r.target) - Date.parse(r.made)) / 864e5)) })), actual, 'diesel', today);
-  assert.ok(acc[0].mae < acc[0].maeRaw, 'грешка ' + acc[0].mae + ' срещу ' + acc[0].maeRaw);
+  const S = shares(rows, actual, today);
+  assert.ok(S.share.every((x) => x > 0.49 && x < 0.6), 'дял ' + S.share);
+  const h = (r) => Math.round((Date.parse(r.target) - Date.parse(r.made)) / 864e5);
+  const acc = accuracy(rows.map((r) => ({ ...r, pred: apply(S, r.base, r.raw, h(r)) })), actual, 'diesel', today);
+  assert.ok(acc[4].mae < acc[4].maeRaw / 2);
 });
-
-test('намира системно отместване и го поправя в обратна посока', () => {
-  const { rows, actual, today } = world(60, { speed: 1, offset: 0.01 });
-  const L = learn(rows, actual, 'diesel', today);
-  assert.ok(L.corr[0] < -0.006 && L.corr[0] >= -0.03, 'поправка ' + L.corr[0]);
+test('с малко данни делът остава близо до 1', () => {
+  const { rows, actual, today } = world(2, { offset: 0 });
+  assert.ok(shares(rows, actual, today).share[0] > 0.7);
 });
-
-test('с малко данни поправките са предпазливи', () => {
-  const { rows, actual, today } = world(4, { speed: 0.5, offset: 0.01 });
-  const L = learn(rows, actual, 'diesel', today);
-  assert.ok(L.s > 0.85, 'скорост ' + L.s);
-  assert.ok(Math.abs(L.corr[0]) < 0.008, 'поправка ' + L.corr[0]);
+test('делът не става отрицателен и не бяга нагоре', () => {
+  for (const speed of [-0.5, 0.05, 5]) {
+    const { rows, actual, today } = world(40, { speed, offset: 0 });
+    assert.ok(shares(rows, actual, today).share.every((x) => x >= 0 && x <= 1.3));
+  }
 });
-
-test('поправките са ограничени дори при луди данни', () => {
-  const { rows, actual, today } = world(60, { speed: 0.05, offset: 0.2 });
-  const L = learn(rows, actual, 'diesel', today);
-  assert.ok(L.s >= 0.3 && L.s <= 2);
-  assert.ok(L.corr.every((c) => Math.abs(c) <= 0.03));
+test('не използва цени отпред във времето', () => {
+  const { rows, actual } = world(30, { offset: 0 });
+  assert.deepEqual(shares(rows, actual, day(0)).n, [0, 0, 0, 0, 0]);
 });
 
 import { band, weekdays, weekdayShift, dayKind } from '../learn.mjs';

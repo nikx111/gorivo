@@ -17,8 +17,8 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { learn, apply, accuracy, band, weekdays, weekdayShift, HORIZONS } from './learn.mjs';
-import { weekChange, logForecast, iceCandidates, modelLoses, SMALL_STEP } from './market.mjs';
+import { shares, apply, accuracy, band, weekdays, weekdayShift, HORIZONS } from './learn.mjs';
+import { weekChange, logForecast, iceCandidates, modelLoses, SMALL_STEP, bulletinMaxAge } from './market.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const envFile = path.join(here, '.env');
@@ -316,22 +316,19 @@ const fcs = fcLines.slice(1).filter(Boolean).map((l) => {
   return { made: v.made, target: v.target, fuel: v.fuel, base: +v.base, raw: +(v.raw ?? v.pred), pred: +v.pred, method: v.method };
 });
 const actual = (fuel, date) => hist.find((r) => r.fuel === fuel && r.date === date)?.price;
-const learned = {};
+const learned = shares(fcs, actual, TODAY);
 for (const [code, f] of Object.entries(bg)) {
-  const Lr = learn(fcs, actual, code, TODAY);
-  learned[code] = { s: Lr.s, n: Lr.n, corr: Lr.corr, count: Lr.count };
   // Дни от седмицата и празници: научени от дневната история на средната цена
   const W = weekdays(hist.filter((r) => r.fuel === code).map((r) => [r.date, r.price]));
   const q80 = model?.fuels?.[BASE[code]]?.check?.q80;
   const flat = modelLoses(accuracy(fcs, actual, code, TODAY));
   f.flat = flat;
   f.ahead.forEach((a, i) => {
-    let p = apply(Lr, f.price, a.raw, i + 1) + weekdayShift(W, f.date, i + 1);
+    let p = apply(learned, f.price, a.raw, i + 1) + weekdayShift(W, f.date, i + 1);
     const w = band(fcs, actual, code, TODAY, i + 1, q80);
     if (flat || (i === 0 && Math.abs(p - f.price) < SMALL_STEP)) p = f.price;
     a.price = +p.toFixed(3); a.lo = +(p - w).toFixed(3); a.hi = +(p + w).toFixed(3);
   });
-  f.learn = learned[code];
   f.weekdays = { eff: W.eff, n: W.n, weeks: W.weeks };
 }
 for (const [code, f] of Object.entries(bg)) for (const a of f.suspect ? [] : f.ahead) {
@@ -356,7 +353,7 @@ const yesterday = Object.fromEntries(Object.keys(bg).map((c) => {
   const a = actual(c, TODAY);
   return [c, r && a != null ? { pred: r.pred, act: a } : null];
 }));
-console.log('Учене: ' + Object.entries(learned).map(([c, l]) => c + ' скорост ' + l.s.toFixed(2) + ' от ' + l.n + ', поправка утре ' + (l.corr[0] * 100).toFixed(1) + ' ст.').join('; '));
+console.log('Учене: дял от предвидената промяна по дни ' + learned.share.map((x) => x.toFixed(2)).join(' ') + ' от ' + learned.n[0] + ' прогнози');
 
 const latestGasoil = {};
 const days7 = (d) => (Date.parse(TODAY) - Date.parse(d)) / 864e5 >= 7 && (Date.parse(TODAY) - Date.parse(d)) / 864e5 <= 10;
@@ -387,7 +384,7 @@ if (model) {
   for (const x of model.dropped || []) if (Date.parse(TODAY) - Date.parse(x.date) <= 21 * 864e5)
     ck(true, FN[x.fuel] + ': грешна седмица в бюлетина на ЕК не се ползва', 'ЕК за ' + x.date + ': ' + n2(x.ek) + ' €, Fuelo тогава ' + n2(x.fuelo) + ' €');
   const age = (Date.parse(TODAY) - Date.parse(model.bulletin_date)) / 864e5;
-  ck(age <= 14, 'Бюлетинът на ЕК е пресен', 'Последна седмица: ' + model.bulletin_date);
+  ck(age <= bulletinMaxAge(TODAY), 'Бюлетинът на ЕК е пресен', 'Последна седмица: ' + model.bulletin_date);
   for (const [code, name] of [['gasoline', 'А95'], ['diesel', 'Дизел']]) {
     const c = model.fuels[code]?.check;
     if (c) ck(c.mae < c.naive_mae, name + ': моделът бие „няма промяна“', 'За ' + c.weeks + ' седмици: грешка ' + n2(c.mae * 100) + ' ст. срещу ' + n2(c.naive_mae * 100) + ' ст.');

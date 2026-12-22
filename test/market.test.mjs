@@ -33,3 +33,8 @@ test('дизел: равен на 5 дни, затова остава модел
 test('без достатъчно проверени дни не се пипа', () => {
   assert.equal(modelLoses([{ h: 5, n: 3, maeRaw: 1, naive: 0.1 }]), false);
 });
+
+import { bulletinMaxAge } from '../market.mjs';
+test('бюлетинът на ЕК може да закъснее само около празниците', () => {
+  assert.deepEqual(['2026-12-23', '2026-12-28', '2027-01-07', '2027-01-15'].map(bulletinMaxAge), [14, 24, 24, 14]);
+});

@@ -1,9 +1,9 @@
 // Учене от собствените грешки: всяка прогноза се записва „сурова“ (както я дава моделът) и когато денят дойде,
-// се сравнява с реалната средна цена от Fuelo. От тези двойки се смятат две поправки за всяко гориво:
-//   скорост s: колко от предвидената промяна реално се случва (1 = точно, 0,5 = цените се движат наполовина по-бавно)
-//   отместване c[h]: системна грешка нагоре или надолу за прогнозата h дни напред
-// Поправките се свиват към „без поправка“, докато има малко данни, и се ограничават, за да не избягат.
-// Новите грешки тежат повече (полуживот 14 дни), защото пазарът се мени.
+// се сравнява с реалната средна цена от Fuelo. От всички горива заедно се смята каква част от предвидената
+// промяна наистина се случва 1, 2 … 5 дни напред (най-малки квадрати) и прогнозата се умножава по нея.
+// Започва от 1 (на седмичния бюлетин на ЕК за 2 години най-добрият дял е около 1).
+// До 23.12.2026 имаше отделна скорост и отместване за всяко гориво: с толкова малко данни те гонеха случайности.
+// Проверка ден по ден, само с данни отпреди прогнозата (1 до 22.12): 0,62 вместо 0,67 цента средна грешка.
 
 export const HORIZONS = 5;
 const HALF_LIFE = 14, MAX_ROWS = 60;
@@ -20,33 +20,23 @@ export function pairs(rows, actual, fuel, today) {
     .slice(0, MAX_ROWS * HORIZONS);
 }
 
-export function learn(rows, actual, fuel, today) {
-  const ps = pairs(rows, actual, fuel, today);
-  const w = (r) => 0.5 ** (days(r.target, today) / HALF_LIFE);
-  // Скорост: претеглени най-малки квадрати на реалната спрямо предвидената промяна, свити към 1
-  let sxy = 0, sxx = 0, n1 = 0;
-  for (const r of ps) {
-    const x = r.raw - r.base, y = r.act - r.base;
-    if (Math.abs(x) < 0.002) continue; // без предвидена промяна няма какво да се мери
-    sxy += w(r) * x * y; sxx += w(r) * x * x; n1++;
+// Дял по дни напред: [1, 2, 3, 4, 5]. PRIOR е тежестта на началната стойност 1 (в квадратни евро)
+const PRIOR = 1e-4, WINDOW = 90;
+export function shares(rows, actual, today) {
+  const sum = Array.from({ length: HORIZONS }, () => ({ a: PRIOR, b: PRIOR, n: 0 }));
+  for (const r of rows) {
+    const h = days(r.made, r.target);
+    if (h < 1 || h > HORIZONS || r.target > today || days(r.made, today) > WINDOW || !Number.isFinite(r.raw)) continue;
+    const act = actual(r.fuel, r.target);
+    if (act == null) continue;
+    const x = r.raw - r.base, o = sum[h - 1];
+    o.a += x * (act - r.base); o.b += x * x; o.n++;
   }
-  const sRaw = sxx > 0 ? sxy / sxx : 1;
-  const s = clamp(1 + (sRaw - 1) * (n1 / (n1 + 20)), 0.3, 2);
-  // Отместване по хоризонт върху грешката след поправката на скоростта, свито към 0
-  const bias = [], corr = [], count = [];
-  for (let h = 1; h <= HORIZONS; h++) {
-    const hs = ps.filter((r) => r.h === h);
-    let se = 0, sw = 0;
-    for (const r of hs) { const e = r.base + (r.raw - r.base) * s - r.act; se += w(r) * e; sw += w(r); }
-    const b = sw ? se / sw : 0;
-    bias.push(b); count.push(hs.length);
-    corr.push(clamp(-b * (hs.length / (hs.length + 5)), -0.03, 0.03) || 0);
-  }
-  return { s, sRaw, n: n1, bias, corr, count };
+  return { share: sum.map((o) => clamp(o.a / o.b, 0, 1.3)), n: sum.map((o) => o.n) };
 }
 
-// Прилага поправките към сурова прогноза h дни напред
-export const apply = (L, base, raw, h) => base + (raw - base) * L.s + (L.corr[h - 1] || 0);
+// Прилага дела към сурова прогноза h дни напред
+export const apply = (S, base, raw, h) => base + (raw - base) * S.share[h - 1];
 
 // Реална точност: средна грешка, сравнение с „няма промяна“ и позната посока, по хоризонт
 export function accuracy(rows, actual, fuel, today) {
