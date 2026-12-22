@@ -17,6 +17,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { decide } from './notify.mjs';
 import { shares, apply, accuracy, band, weekdays, weekdayShift, HORIZONS } from './learn.mjs';
 import { weekChange, logForecast, iceCandidates, modelLoses, SMALL_STEP, bulletinMaxAge } from './market.mjs';
 
@@ -347,12 +348,6 @@ const live = {
   direction: sumD ? all1.reduce((x, a) => x + (a.direction ?? 0) * a.directionN, 0) / sumD : null,
   directionN: sumD, byFuel: acc, learned,
 };
-// Вчерашната прогноза за утре срещу днешната реална цена, за известието
-const yesterday = Object.fromEntries(Object.keys(bg).map((c) => {
-  const r = fcs.filter((x) => x.fuel === c && x.target === TODAY && (Date.parse(x.target) - Date.parse(x.made)) / 864e5 === 1)[0];
-  const a = actual(c, TODAY);
-  return [c, r && a != null ? { pred: r.pred, act: a } : null];
-}));
 console.log('Учене: дял от предвидената промяна по дни ' + learned.share.map((x) => x.toFixed(2)).join(' ') + ' от ' + learned.n[0] + ' прогнози');
 
 const latestGasoil = {};
@@ -428,7 +423,8 @@ try {
   const x = await (await fetch('https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml')).text();
   const ecb = +x.match(/currency='USD' rate='([\d.]+)'/)[1], day = x.match(/time='([\d-]+)'/)[1];
   const dd = (fxLast / ecb - 1) * 100;
-  ck(Math.abs(dd) <= 0.7, 'Курс евро/долар срещу ЕЦБ', 'Yahoo ' + n2(fxLast, 4) + ', ЕЦБ за ' + day + ': ' + n2(ecb, 4));
+  // ЕЦБ е от вчера следобед, Yahoo от момента: до 1,5% е нормално движение за ден, грешен курс се разминава много повече
+  ck(Math.abs(dd) <= 1.5, 'Курс евро/долар срещу ЕЦБ', 'Yahoo ' + n2(fxLast, 4) + ', ЕЦБ за ' + day + ': ' + n2(ecb, 4));
 } catch {}
 {
   const jumps = Object.entries(bg).map(([c, f]) => { const prev = hist.filter((r) => r.fuel === c && r.date < f.date).sort((a, b) => b.date.localeCompare(a.date))[0]; return prev && Math.abs(f.price / prev.price - 1) > 0.05 ? f.name : null; }).filter(Boolean);
@@ -456,43 +452,28 @@ const latest = {
 writeJson(path.join(siteData, 'latest.json'), latest);
 console.log('Fuelo: ' + calls + ' заявки сега, остават ' + (Number.isFinite(remaining) ? remaining : '?') + ' за днес');
 
-// --- ntfy: веднъж на ден ---
-const eur = (x) => x.toFixed(2).replace('.', ',');
-const pct = (x) => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(1).replace('.', ',') + '%';
-const arrow = (d) => (d <= -0.005 ? '↓' : d >= 0.005 ? '↑' : '=');
-// Ако цените са от вчера, първият прогнозен ден е днес, не утре
-const dayWord = (d) => (d === TODAY ? 'днес' : d === addDays(TODAY, 1) ? 'утре' : d.slice(8) + '.' + d.slice(5, 7));
-const lines = Object.values(bg).map((f) => f.name + ': ' + eur(f.price) + ' → ' + dayWord(f.ahead[0].date) + ' ' + eur(f.ahead[0].lo) + ' до ' + eur(f.ahead[0].hi) + ' € ' + arrow(f.ahead[0].price - f.price));
-const D = bg.diesel, A = bg.gasoline;
-const title = 'Горива ' + dayWord(D.ahead[0].date) + ': дизел ' + arrow(D.ahead[0].price - D.price) + ' ~' + eur(D.ahead[0].price) + ' €, А95 ' + arrow(A.ahead[0].price - A.price) + ' ~' + eur(A.ahead[0].price) + ' €';
-const gap = (f) => { const g = model?.fuels?.[f]?.gap; return g == null ? '' : (g > 0.005 ? ' над' : g < -0.005 ? ' под' : ' около') + ' нивото, което борсата оправдава' + (Math.abs(g) > 0.005 ? ' (с ' + Math.round(Math.abs(g) * 100) + ' ст.)' : ''); };
-const why = 'Защо: за седмица в евро дизелът на борсата ' + pct(latest.oil.dieselWeek) + ', бензинът ' + pct(latest.oil.gasolineWeek) + ', Brent ' + pct(latest.oil.brentWeek) + '.'
-  + (model ? ' Дизелът у нас е' + gap('diesel') + ', А95 е' + gap('gasoline') + '.' : '');
-const accTxt = model?.fuels?.diesel?.check?.big_direction != null ? '\nЗа 2 години при истинска промяна дизелът е познат накъде отива в ' + Math.round(model.fuels.diesel.check.big_direction * 100) + '% от седмиците.' : '';
-const yd = yesterday.diesel;
-const ydLine = yd ? '\nВчера казах за дизела ~' + n2(yd.pred) + ' €, днес е ' + n2(yd.act) + ' € (' + (Math.abs(yd.pred - yd.act) < 0.005 ? 'познато' : 'грешка ' + Math.round(Math.abs(yd.pred - yd.act) * 100) + ' ст.') + ').' : '';
-const warn = failed.length ? '\nВнимание: ' + failed.map((c) => c.name).join('; ') + '.' : '';
-const body = lines.join('\n') + '\n' + why + accTxt + ydLine + warn + '\nОценка, не обещание.';
-console.log('\n' + title + '\n' + body);
-
+// --- ntfy: само при съвет „изчакай“ или „зареди днес“ и при повреда (notify.mjs) ---
 const stateFile = path.join(dataDir, 'state.json'), state = readJson(stateFile, {});
 const topic = process.env.NTFY_TOPIC;
-// Известие веднъж за всеки нов ден с цени от Fuelo (не за всеки календарен ден): пускане по график, което
-// само преизползва вчерашните цени, не праща нищо, а първото пускане с новите цени праща
-const dataDate = D?.date || A?.date || TODAY;
-if (topic && !NO_NTFY && state.ntfy !== dataDate) {
-  const headers = { Title: '=?UTF-8?B?' + Buffer.from(title).toString('base64') + '?=', Tags: 'fuelpump', Priority: '3' };
-  if (process.env.SITE_URL) headers.Click = process.env.SITE_URL;
-  // GitHub пуска задачите по график със закъснение, понякога с часове. Нощем (22:00 до 7:00) известието
-  // не се праща веднага: ntfy го пази и го доставя в 8:00 българско време.
-  const h = +new Date().toLocaleString('en-GB', { timeZone: 'Europe/Sofia', hour: '2-digit', hour12: false });
-  if (h >= 22 || h < 7) {
-    const sofiaNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Sofia' }));
-    const at = new Date(sofiaNow); at.setHours(8, 0, 0, 0); if (h >= 22) at.setDate(at.getDate() + 1);
-    headers.At = String(Math.floor((Date.now() + (at - sofiaNow)) / 1000));
-    console.log('нощ е: известието ще дойде в 8:00');
+const dataDate = bg.diesel?.date || bg.gasoline?.date || TODAY;
+const { message, next } = decide({ bg, dataDate, failed, state });
+console.log(message ? '\nИзвестие: ' + message.title + '\n' + message.body : '\nИзвестие: няма какво да се направи, не се праща');
+if (topic && !NO_NTFY) {
+  let ok = true;
+  if (message) {
+    const headers = { Title: '=?UTF-8?B?' + Buffer.from(message.title).toString('base64') + '?=', Tags: 'fuelpump', Priority: '3' };
+    if (process.env.SITE_URL) headers.Click = process.env.SITE_URL;
+    // GitHub пуска задачите по график със закъснение, понякога с часове. Нощем (22:00 до 7:00) известието
+    // не се праща веднага: ntfy го пази и го доставя в 8:00 българско време.
+    const h = +new Date().toLocaleString('en-GB', { timeZone: 'Europe/Sofia', hour: '2-digit', hour12: false });
+    if (h >= 22 || h < 7) {
+      const sofiaNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Sofia' }));
+      const at = new Date(sofiaNow); at.setHours(8, 0, 0, 0); if (h >= 22) at.setDate(at.getDate() + 1);
+      headers.At = String(Math.floor((Date.now() + (at - sofiaNow)) / 1000));
+      console.log('нощ е: известието ще дойде в 8:00');
+    }
+    try { const r = await fetch('https://ntfy.sh/' + topic, { method: 'POST', body: message.body, headers }); console.log('ntfy', r.status); ok = r.ok; } catch (e) { console.log('ntfy', e.message); ok = false; }
   }
-  const r = await fetch('https://ntfy.sh/' + topic, { method: 'POST', body, headers });
-  console.log('ntfy', r.status);
-  if (r.ok) writeJson(stateFile, { ...state, ntfy: dataDate });
+  // при неуспешно пращане състоянието остава старо и следващото пускане опитва пак
+  if (ok) writeJson(stateFile, next);
 }
