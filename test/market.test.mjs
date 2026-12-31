@@ -22,19 +22,19 @@ test('ICE: сравнява и с предишното затваряне, ак�
   assert.equal(c.length, 3);
 });
 
-import { modelLoses } from '../market.mjs';
-const accOf = (pairs) => pairs.map(([maeRaw, naive], i) => ({ h: i + 1, n: 13, maeRaw, naive }));
-test('газ: моделът губи навсякъде, затова „цената остава“', () => {
-  assert.equal(modelLoses(accOf([[0.0028, 0.0024], [0.0045, 0.0040], [0.0059, 0.0057], [0.0064, 0.0062], [0.0085, 0.0077]])), true);
-});
-test('дизел: равен на 5 дни, затова остава моделът', () => {
-  assert.equal(modelLoses(accOf([[0.0068, 0.0056], [0.0114, 0.0094], [0.0156, 0.0131], [0.0183, 0.016], [0.0207, 0.0207]])), false);
-});
-test('без достатъчно проверени дни не се пипа', () => {
-  assert.equal(modelLoses([{ h: 5, n: 3, maeRaw: 1, naive: 0.1 }]), false);
+import { proven } from '../market.mjs';
+test('моделът важи за гориво само ако за 2 години е ясно по-точен', () => {
+  assert.equal(proven({ mae: 0.0157, naive_mae: 0.0213 }), true);   // дизел
+  assert.equal(proven({ mae: 0.0096, naive_mae: 0.0097 }), false);  // газ
+  assert.equal(proven(undefined), false);
 });
 
 import { bulletinMaxAge } from '../market.mjs';
 test('бюлетинът на ЕК може да закъснее само около празниците', () => {
   assert.deepEqual(['2026-12-23', '2026-12-28', '2027-01-07', '2027-01-15'].map(bulletinMaxAge), [14, 24, 24, 14]);
+});
+
+test('повторена седмица на ЕК дава още 7 дни, преди да е тревога', () => {
+  assert.equal(bulletinMaxAge('2027-02-20'), 14);
+  assert.equal(bulletinMaxAge('2027-02-20', true), 21);
 });

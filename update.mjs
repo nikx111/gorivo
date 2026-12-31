@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { decide } from './notify.mjs';
 import { shares, apply, accuracy, band, weekdays, weekdayShift, HORIZONS } from './learn.mjs';
-import { weekChange, logForecast, iceCandidates, modelLoses, SMALL_STEP, bulletinMaxAge } from './market.mjs';
+import { weekChange, logForecast, iceCandidates, proven, SMALL_STEP, bulletinMaxAge } from './market.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const envFile = path.join(here, '.env');
@@ -321,8 +321,7 @@ const learned = shares(fcs, actual, TODAY);
 for (const [code, f] of Object.entries(bg)) {
   // Дни от седмицата и празници: научени от дневната история на средната цена
   const W = weekdays(hist.filter((r) => r.fuel === code).map((r) => [r.date, r.price]));
-  const q80 = model?.fuels?.[BASE[code]]?.check?.q80;
-  const flat = modelLoses(accuracy(fcs, actual, code, TODAY));
+  const check = model?.fuels?.[BASE[code]]?.check, q80 = check?.q80, flat = f.method === 'model' && !proven(check);
   f.flat = flat;
   f.ahead.forEach((a, i) => {
     let p = apply(learned, f.price, a.raw, i + 1) + weekdayShift(W, f.date, i + 1);
@@ -378,8 +377,9 @@ if (model) {
   const FN = { gasoline: 'А95', diesel: 'Дизел', lpg: 'Газ' };
   for (const x of model.dropped || []) if (Date.parse(TODAY) - Date.parse(x.date) <= 21 * 864e5)
     ck(true, FN[x.fuel] + ': грешна седмица в бюлетина на ЕК не се ползва', 'ЕК за ' + x.date + ': ' + n2(x.ek) + ' €, Fuelo тогава ' + n2(x.fuelo) + ' €');
-  const age = (Date.parse(TODAY) - Date.parse(model.bulletin_date)) / 864e5;
-  ck(age <= bulletinMaxAge(TODAY), 'Бюлетинът на ЕК е пресен', 'Последна седмица: ' + model.bulletin_date);
+  // Когато България не прати нови цени, ЕК повтаря старите с нова дата: брои се последната седмица с истински нови цени
+  const real = model.bulletin_real || model.bulletin_date, age = (Date.parse(TODAY) - Date.parse(real)) / 864e5;
+  ck(age <= bulletinMaxAge(TODAY, real !== model.bulletin_date), 'Бюлетинът на ЕК е пресен', 'Последна седмица с нови цени: ' + real + (real !== model.bulletin_date ? ' (за ' + model.bulletin_date + ' ЕК е повторил старите)' : ''));
   for (const [code, name] of [['gasoline', 'А95'], ['diesel', 'Дизел']]) {
     const c = model.fuels[code]?.check;
     if (c) ck(c.mae < c.naive_mae, name + ': моделът бие „няма промяна“', 'За ' + c.weeks + ' седмици: грешка ' + n2(c.mae * 100) + ' ст. срещу ' + n2(c.naive_mae * 100) + ' ст.');

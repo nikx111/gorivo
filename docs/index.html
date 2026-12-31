@@ -24,8 +24,8 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"ГРИГОРИВО","url":"https://nikx111.github.io/gorivo/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","inLanguage":"bg","description":"Кога да заредиш, за да платиш по-малко: прогноза за цените на горивата в България за следващите 5 дни","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js" integrity="sha384-BSxuMLxX+FCbTdYec3TbXlnMGEEM2QXTFdtDaveen71o+jswm2J36+xFqp8k4VHM" crossorigin="anonymous"></script>
 <style>
 /* ds-allow-hardcode:start */
 /* Един файл за лично табло: цветовете са токени в :root; размерите и отстъпите са тук, за да е всичко на едно място. */
@@ -861,8 +861,8 @@ function honesty(code) {
   /* две числа, които се закръглят еднакво, се показват с още един знак, за да се вижда кое е по-малко */
   const vs = (a, b, mid) => { const k = fmt(a * 100, 1) === fmt(b * 100, 1) ? 2 : 1; return fmt(a * 100, k) + ' цента' + mid + fmt(b * 100, k) + ' цента'; };
   if (L.bg[code]?.flat) {
-    const h5 = rows.find((r) => r.h === 5 && r.maeRaw != null) || d1;
-    return `<details class="honest"><summary>Колко да вярвам на прогнозата?</summary><p>За ${L.bg[code].name} засега показвам „цената остава“: досега моделът е грешил повече от това просто правило, за ${h5.h} дни напред средно ${vs(h5.maeRaw, h5.naive, ' срещу ')}. Щом стане по-точен, прогнозата се връща сама.</p></details>`;
+    const ck = L.model?.fuels?.[{ gasoline98: 'gasoline', dieselplus: 'diesel' }[code] || code]?.check;
+    return `<details class="honest"><summary>Колко да вярвам на прогнозата?</summary><p>За ${L.bg[code].name} показвам „цената остава“: в проверката за две години моделът не е ясно по-точен от това просто правило${ck ? `, средно ${vs(ck.mae, ck.naive_mae, ' срещу ')} грешка за седмица` : ''}. Ако това се промени, прогнозата се включва сама.</p></details>`;
   }
   const better = rows.filter((r) => r.h >= 2 && r.mae < r.naive - 0.0005).sort((a, b) => b.naive - b.mae - (a.naive - a.mae))[0];
   let t = d1.mae > d1.naive

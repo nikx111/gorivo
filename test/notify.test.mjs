@@ -28,3 +28,9 @@ test('повреда: след две поредни пускания, ведн�
   const c = run(calm, b.next, d, bad); assert.equal(c.message, null);
   const e = run(calm, c.next, d, []); assert.deepEqual(e.next.told, []);
 });
+
+import { readFileSync } from 'node:fs';
+test('известието и страницата дават съвет по едно и също правило', () => {
+  const page = readFileSync(new URL('../docs/index.html', import.meta.url), 'utf8'), code = readFileSync(new URL('../notify.mjs', import.meta.url), 'utf8');
+  for (const rule of ['f.price - d.hi >= 0.005 && f.price - d.price >= 0.01', 'd.lo - f.price >= 0.005 && d.price - f.price >= 0.01']) assert.ok(page.includes(rule) && code.includes(rule), rule);
+});

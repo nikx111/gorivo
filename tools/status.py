@@ -5,6 +5,7 @@
 import csv, json, sys, urllib.request
 from datetime import date, datetime, timezone, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 REPO = Path(__file__).resolve().parent.parent
 NAMES = {'gasoline': 'А95', 'gasoline98': 'А98/100', 'diesel': 'Дизел', 'dieselplus': 'Премиум дизел', 'lpg': 'Газ'}
@@ -15,7 +16,7 @@ def get(url):
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.load(r)
 
-sofia_today = (datetime.now(timezone.utc) + timedelta(hours=2)).date().isoformat()
+sofia_today = datetime.now(ZoneInfo('Europe/Sofia')).date().isoformat()
 print('== Пускания (последните 6)')
 try:
     runs = get('https://api.github.com/repos/nikx111/gorivo/actions/workflows/update.yml/runs?per_page=6')['workflow_runs']

@@ -72,6 +72,16 @@ def drop_bad_weeks(bul):
     return dropped
 
 
+def last_real_week(bul):
+    """Последната седмица с нови цени: ако и трите горива са същите като предната, ЕК само е повторил старите."""
+    dates = sorted(bul)
+    price = lambda t: tuple(bul[t].get('with:' + c) for c in ('euro95', 'diesel', 'LPG'))
+    i = len(dates) - 1
+    while i > 0 and price(dates[i]) == price(dates[i - 1]):
+        i -= 1
+    return dates[i]
+
+
 def yahoo(sym):
     d = json.loads(get('https://query1.finance.yahoo.com/v8/finance/chart/%s?range=10y&interval=1d' % sym))['chart']['result'][0]
     return {dt.datetime.fromtimestamp(t, dt.UTC).date(): c for t, c in zip(d['timestamp'], d['indicators']['quote'][0]['close']) if c is not None}
@@ -126,13 +136,14 @@ def step(P, C, ab, b, L):
 def main():
     today = dt.date.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else dt.datetime.now(dt.timezone(dt.timedelta(hours=2))).date()
     bul = bulletin()
+    real = last_real_week(bul)
     dropped = drop_bad_weeks(bul)
     for x in dropped:
         print('Бюлетин на ЕК: %s за %s е %.3f €, а Fuelo %.3f €: седмицата не се ползва' % (x['fuel'], x['date'], x['ek'], x['fuelo']))
     costs, _ = daily_costs()
     dates = sorted(bul)
     last = dates[-1]
-    res = {'updated': dt.datetime.now(dt.UTC).isoformat(), 'bulletin_date': last.isoformat(), 'fuels': {}, 'dropped': dropped}
+    res = {'updated': dt.datetime.now(dt.UTC).isoformat(), 'bulletin_date': last.isoformat(), 'bulletin_real': real.isoformat(), 'fuels': {}, 'dropped': dropped}
     res['taxes'] = {}
     for f, c in [('gasoline', 'euro95'), ('diesel', 'diesel')]:
         w = next((bul[t] for t in reversed(dates) if 'with:' + c in bul[t] and 'wo:' + c in bul[t]), None)
